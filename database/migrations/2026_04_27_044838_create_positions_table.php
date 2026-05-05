@@ -16,7 +16,10 @@ return new class extends Migration
             $table->string('title', 100);
             $table->text('description')->nullable();
             $table->foreignId('election_id')->constrained('elections')->cascadeOnDelete();
+            $table->foreignId('college_id')->nullable()->constrained('colleges')->nullOnDelete();
             $table->timestamps();
+            
+            $table->index(['election_id', 'college_id']);
         });
     }
 

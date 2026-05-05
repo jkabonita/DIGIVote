@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
             $table->timestamp('timestamp')->useCurrent();
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('election_id')->constrained('elections')->cascadeOnDelete();
             $table->string('action', 50);
             $table->text('details')->nullable();

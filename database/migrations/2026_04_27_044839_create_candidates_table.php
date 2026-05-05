@@ -20,6 +20,8 @@ return new class extends Migration
             $table->foreignId('college_id')->nullable()->constrained('colleges')->nullOnDelete();
             $table->string('image_path', 255)->nullable();
             $table->timestamps();
+            
+            $table->index(['position_id', 'college_id'], 'candidates_position_college_idx');
         });
     }
 

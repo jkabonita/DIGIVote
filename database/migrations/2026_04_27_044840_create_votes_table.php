@@ -13,17 +13,21 @@ return new class extends Migration
     {
         Schema::create('votes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('candidate_id')->nullable()->constrained('candidates')->nullOnDelete();
             $table->foreignId('election_id')->constrained('elections')->cascadeOnDelete();
             $table->foreignId('position_id')->constrained('positions')->cascadeOnDelete();
             $table->boolean('is_abstain')->default(false);
             $table->timestamp('timestamp')->useCurrent();
-
-            // Prevent duplicate voting in the same election per position.
-            // (Representative positions allow multiple selections; we will handle that later by allowing at most 2 per position in app logic.)
-            $table->unique(['user_id', 'election_id', 'position_id']);
             $table->timestamps();
+            
+            // Indexes for performance
+            $table->index('user_id');
+            $table->index('election_id');
+            $table->index('position_id');
+            $table->index(['user_id', 'election_id', 'position_id'], 'votes_user_election_position_idx');
+            $table->index(['election_id', 'position_id', 'candidate_id'], 'votes_election_position_candidate_idx');
+            $table->index(['election_id', 'position_id', 'is_abstain'], 'votes_election_position_abstain_idx');
         });
     }
 

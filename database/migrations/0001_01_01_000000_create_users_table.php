@@ -13,15 +13,21 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->string('name')->nullable();
             $table->string('username', 80)->unique();
             $table->string('email')->unique();
+            $table->string('google_id')->nullable()->unique('idx_google_id');
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable();
             $table->string('student_id', 20)->unique();
             $table->string('role', 20)->default('voter');
             // Added as FK in a later migration because `colleges` is created after this file.
             $table->unsignedBigInteger('college_id');
             $table->boolean('is_default_admin')->default(false);
+            $table->string('validated_id_path')->nullable();
+            $table->string('validated_id_front_path')->nullable();
+            $table->string('validated_id_back_path')->nullable();
+            $table->string('avatar')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
