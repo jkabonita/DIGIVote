@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(.*)$ public/$1 [L]
+  
+#   RewriteCond %{HTTP_HOST} ^yepid.online [NC,OR]
+
+#     RewriteCond %{HTTP_HOST} ^www\.yepid.online\.com$ [NC]
+
+#     RewriteRule ^(.*)$ https://yepid.online/$1 [L,R=301,NC]
+</IfModule>
+
