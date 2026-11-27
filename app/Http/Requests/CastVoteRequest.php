@@ -23,7 +23,14 @@ class CastVoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'verification_code' => ['required', 'string', 'size:6'],
+            'confirmation_text' => ['required', 'string'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'confirmation_text.required' => 'You must type "CONFIRM" to proceed.',
         ];
     }
 }
