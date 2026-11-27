@@ -27,6 +27,7 @@ class UpdatePositionRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'election_id' => ['required', 'integer', 'exists:elections,id'],
             'college_id' => ['nullable', 'integer', 'exists:colleges,id'],
+            'max_selections' => ['required', 'integer', 'min:1', 'max:10'],
         ];
     }
 }
