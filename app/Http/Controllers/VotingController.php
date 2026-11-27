@@ -371,10 +371,10 @@ class VotingController extends Controller
             return redirect()->route('elections.index')->with('status', 'You have already voted in this election.');
         }
 
-        $submitted = $request->validated()['verification_code'];
-        $stored = session()->get("vote_confirmation_code_{$election->id}");
-        if (!$stored || $submitted !== $stored) {
-            return back()->withErrors(['verification_code' => 'Invalid confirmation code.']);
+        // Validate that user typed "CONFIRM"
+        $confirmationText = $request->input('confirmation_text', '');
+        if (strtoupper(trim($confirmationText)) !== 'CONFIRM') {
+            return back()->withErrors(['confirmation_text' => 'You must type "CONFIRM" to proceed.'])->withInput();
         }
 
         $selections = session()->get("vote_selections_{$election->id}");
