@@ -51,6 +51,22 @@ class ResultController extends Controller
 
         $positionIds = $positions->pluck('id')->map(fn ($id) => (int) $id)->all();
 
+        // Get total actual voters for this election (for percentage calculation)
+        $totalActualVoters = (int) Vote::query()
+            ->where('election_id', $election->id)
+            ->distinct('user_id')
+            ->count('user_id');
+
+        // Get actual voters per college for this election (for representative percentage calculation)
+        $votersPerCollege = DB::table('votes as v')
+            ->join('users as u', 'v.user_id', '=', 'u.id')
+            ->join('colleges as c', 'u.college_id', '=', 'c.id')
+            ->where('v.election_id', $election->id)
+            ->select('c.id as college_id', 'c.name as college_name', DB::raw('COUNT(DISTINCT v.user_id) as voter_count'))
+            ->groupBy('c.id', 'c.name')
+            ->get()
+            ->keyBy('college_name');
+
         // Optimized: Load all candidates with relationships in single query
         $candidatesByPosition = Candidate::query()
             ->with(['partyList', 'college'])
@@ -146,10 +162,30 @@ class ResultController extends Controller
             $candidates = $candidatesByPosition->get($posId, collect());
             $countsForPos = $voteCounts->get($posId, collect());
 
+            // Get voters count for this position first
+            $voters = (int) ($votersPerPosition->get($posId, 0));
+
+            // Determine the denominator for percentage calculation
+            // For college representatives, use the actual voters from that college
+            // For executive positions (President to Public Relations Officer), use voters count for that position
+            $percentageDenominator = $voters > 0 ? $voters : $totalActualVoters;
+            $isCollegeSpecific = false;
+            $collegeVoterCount = null;
+            
+            if ($isRep && $position->college_id) {
+                $collegeName = $position->college?->name ?? '';
+                $collegeVoterData = $votersPerCollege->get($collegeName);
+                if ($collegeVoterData) {
+                    $percentageDenominator = (int) $collegeVoterData->voter_count;
+                    $collegeVoterCount = $percentageDenominator;
+                    $isCollegeSpecific = true;
+                }
+            }
+
             $rows = [];
             foreach ($candidates as $candidate) {
                 $votes = (int) optional($countsForPos->get((int) $candidate->id))->votes ?? 0;
-                $denom = max(1, (int) $totalUploadedVoters);
+                $denom = max(1, (int) $percentageDenominator);
                 $percentage = $denom > 0 ? ($votes / $denom) * 100 : 0;
                 
                 // Get college breakdown for this candidate
@@ -186,8 +222,8 @@ class ResultController extends Controller
                 $rows[] = [
                     'candidate' => null,
                     'votes' => $abstainVotes,
-                    'percentage' => (max(1, (int) $totalUploadedVoters) > 0)
-                        ? ($abstainVotes / max(1, (int) $totalUploadedVoters)) * 100
+                    'percentage' => (max(1, (int) $percentageDenominator) > 0)
+                        ? ($abstainVotes / max(1, (int) $percentageDenominator)) * 100
                         : 0,
                     'is_abstain' => true,
                     'college_breakdown' => [],
@@ -196,9 +232,8 @@ class ResultController extends Controller
 
             usort($rows, fn ($a, $b) => $b['votes'] <=> $a['votes']);
 
-            $voters = (int) ($votersPerPosition->get($posId, 0));
             $selections = (int) ($selectionsPerPosition->get($posId, 0));
-            $turnoutPct = $totalUploadedVoters > 0 ? round(($voters / $totalUploadedVoters) * 100, 1) : 0.0;
+            $turnoutPct = $percentageDenominator > 0 ? round(($voters / $percentageDenominator) * 100, 1) : 0.0;
             $avgSelections = $voters > 0 ? round($selections / $voters, 2) : 0.0;
 
             $results[] = [
@@ -206,7 +241,10 @@ class ResultController extends Controller
                 'rows' => $rows,
                 'stats' => [
                     'is_rep' => $isRep,
-                    'uploaded_voters' => $totalUploadedVoters,
+                    'is_college_specific' => $isCollegeSpecific,
+                    'uploaded_voters' => $isCollegeSpecific ? $collegeVoterCount : $totalActualVoters,
+                    'college_voter_count' => $collegeVoterCount,
+                    'total_actual_voters' => $totalActualVoters,
                     'voters' => $voters,
                     'turnout_pct' => $turnoutPct,
                     'selections' => $selections,
@@ -220,7 +258,9 @@ class ResultController extends Controller
             'election' => $election,
             'results' => $results,
             'totalUploadedVoters' => $totalUploadedVoters,
+            'totalActualVoters' => $totalActualVoters,
             'collegeStudentCounts' => $collegeStudentCounts,
+            'votersPerCollege' => $votersPerCollege,
         ];
     }
 
@@ -422,15 +462,31 @@ class ResultController extends Controller
             $data['totalUploadedVoters'] = $customTotal;
             $data['customTotalUsed'] = true;
             
-            // Recalculate percentages for all candidates
+            // Recalculate percentages based on position type
             foreach ($data['results'] as &$block) {
                 $st = &$block['stats'];
                 $voters = (int) ($st['voters'] ?? 0);
+                $isRep = !empty($st['is_rep']);
+                $isCollegeSpecific = !empty($st['is_college_specific']);
+                $collegeVoterCount = (int) ($st['college_voter_count'] ?? 0);
+                
+                // Determine the denominator for percentage calculation
+                $denominator = $customTotal; // Default for representative positions
+                if ($isCollegeSpecific) {
+                    // College representatives use their college's voter count
+                    $denominator = $collegeVoterCount;
+                } elseif (!$isRep) {
+                    // Executive positions use the voters count for that position
+                    $denominator = $voters;
+                }
+                
+                // Recalculate turnout percentage
                 $st['turnout_pct'] = $customTotal > 0 ? round(($voters / $customTotal) * 100, 1) : 0.0;
                 
+                // Recalculate candidate percentages
                 foreach ($block['rows'] as &$row) {
                     $votes = (int) ($row['votes'] ?? 0);
-                    $row['percentage'] = $customTotal > 0 ? ($votes / $customTotal) * 100 : 0;
+                    $row['percentage'] = $denominator > 0 ? ($votes / $denominator) * 100 : 0;
                 }
             }
         } else {
@@ -485,6 +541,98 @@ class ResultController extends Controller
             'totalStudents' => $totalStudents,
             'totalVoted' => $totalVoted,
             'overallTurnout' => $overallTurnout,
+        ]);
+    }
+
+    /**
+     * Export detailed student voting information
+     * Shows: Name, Email, College, Student ID, and who they voted for each position
+     * Note: No header row to ensure accurate Excel Find counts
+     */
+    public function exportVoterDetails(Election $election)
+    {
+        // Get all positions for this election
+        $positions = Position::query()
+            ->where('election_id', $election->id)
+            ->orderBy('id')
+            ->get();
+
+        // Get all voters who participated in this election with their votes
+        $voters = DB::table('users as u')
+            ->join('colleges as c', 'u.college_id', '=', 'c.id')
+            ->join('votes as v', 'u.id', '=', 'v.user_id')
+            ->where('v.election_id', $election->id)
+            ->select('u.id', 'u.name', 'u.email', 'u.student_id', 'c.name as college_name')
+            ->distinct()
+            ->orderBy('c.name')
+            ->orderBy('u.name')
+            ->get();
+
+        // Get all votes for this election with candidate details
+        $votes = DB::table('votes as v')
+            ->leftJoin('candidates as cand', 'v.candidate_id', '=', 'cand.id')
+            ->leftJoin('positions as pos', 'v.position_id', '=', 'pos.id')
+            ->where('v.election_id', $election->id)
+            ->select([
+                'v.user_id',
+                'v.position_id',
+                'v.candidate_id',
+                'v.is_abstain',
+                'cand.name as candidate_name',
+                'pos.title as position_title'
+            ])
+            ->get()
+            ->groupBy('user_id');
+
+        $filename = 'voter-details-election-' . $election->id . '-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($voters, $votes, $positions) {
+            $out = fopen('php://output', 'w');
+
+            // NO HEADER ROW - Data only for accurate Excel Find counts
+            // Column order: Name, Email, College, Student ID, then each position
+
+            // Build data rows
+            foreach ($voters as $voter) {
+                $row = [
+                    $voter->name ?? 'N/A',
+                    $voter->email ?? 'N/A',
+                    $voter->college_name ?? 'N/A',
+                    $voter->student_id ?? 'N/A',
+                ];
+
+                $voterVotes = $votes->get($voter->id, collect());
+                
+                foreach ($positions as $position) {
+                    // Find votes for this position
+                    $positionVotes = $voterVotes->where('position_id', $position->id);
+                    
+                    if ($positionVotes->isEmpty()) {
+                        $row[] = 'No Vote';
+                    } else {
+                        // Check if abstained
+                        $abstained = $positionVotes->where('is_abstain', 1)->first();
+                        if ($abstained) {
+                            $row[] = 'ABSTAIN';
+                        } else {
+                            // Get all candidates voted for this position (for representative positions)
+                            $candidateNames = $positionVotes
+                                ->where('is_abstain', 0)
+                                ->pluck('candidate_name')
+                                ->filter()
+                                ->implode('; ');
+                            
+                            $row[] = $candidateNames ?: 'No Vote';
+                        }
+                    }
+                }
+
+                fputcsv($out, $row);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 }

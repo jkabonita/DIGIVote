@@ -13,6 +13,9 @@
                     <i class="bi bi-file-pdf"></i> Export PDF (Anonymous)
                 </a>
                 <a class="btn btn-sm btn-outline-secondary" href="{{ route('results.export.csv', $election) }}">CSV</a>
+                <a class="btn btn-sm btn-outline-success" href="{{ route('results.export.voters', $election) }}">
+                    <i class="bi bi-people-fill"></i> Export Voter Details
+                </a>
                 <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.elections.index') }}">Back</a>
             </div>
         </div>
@@ -34,6 +37,17 @@
                         <button id="expandAllBtn" type="button" class="btn btn-sm btn-outline-secondary">Expand all</button>
                         <button id="collapseAllBtn" type="button" class="btn btn-sm btn-outline-secondary">Collapse all</button>
                     </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Note:</strong> College Representative percentages are calculated based on actual voters from each college who participated in this election.
+                        @if(isset($votersPerCollege))
+                            @foreach($votersPerCollege as $collegeData)
+                                <span class="badge bg-info bg-opacity-10 text-info ms-1">{{ $collegeData->college_name }}: {{ number_format($collegeData->voter_count) }} voters</span>
+                            @endforeach
+                        @endif
+                    </small>
                 </div>
                 <div id="customTotalInput" class="mt-3 d-none">
                     <div class="row align-items-end">
@@ -76,7 +90,14 @@
                                     aria-expanded="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="{{ $accId }}-body">
                                 <div class="w-100">
                                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                        <div class="fw-semibold">{{ $pos->title }}</div>
+                                        <div>
+                                            <span class="fw-semibold">{{ $pos->title }}</span>
+                                            @if(!empty($st['is_college_specific']) && !empty($st['college_voter_count']))
+                                                <span class="badge bg-info bg-opacity-10 text-info ms-2">
+                                                    <i class="bi bi-people-fill"></i> {{ number_format($st['college_voter_count']) }} voters
+                                                </span>
+                                            @endif
+                                        </div>
                                         <div class="d-flex flex-wrap gap-2">
                                             <span class="badge text-bg-primary">Voters: {{ $st['voters'] ?? 0 }}</span>
                                             <span class="badge text-bg-success">Turnout: {{ number_format((float)($st['turnout_pct'] ?? 0), 1) }}%</span>
@@ -92,7 +113,12 @@
                                                  aria-valuenow="{{ $turnout }}" aria-valuemin="0" aria-valuemax="100"></div>
                                         </div>
                                         @if (!empty($st['is_rep']))
-                                            <div class="text-muted small mt-2">Representative position: voters may select up to 2 candidates.</div>
+                                            <div class="text-muted small mt-2">
+                                                Representative position: voters may select up to 2 candidates.
+                                                @if(!empty($st['is_college_specific']))
+                                                    <strong>Percentages calculated based on {{ number_format($st['college_voter_count']) }} {{ $pos->college?->name ?? 'college' }} voters who participated.</strong>
+                                                @endif
+                                            </div>
                                         @endif
                                     </div>
                                 </div>
@@ -103,14 +129,27 @@
                              aria-labelledby="{{ $accId }}-hdr" data-bs-parent="#resultsAccordion">
                             <div class="accordion-body p-0">
                                 <div class="table-responsive">
-                                    <table class="table table-hover mb-0 results-table" data-position-id="{{ $pos->id }}">
+                                    <table class="table table-hover mb-0 results-table" 
+                                           data-position-id="{{ $pos->id }}"
+                                           data-is-rep="{{ !empty($st['is_rep']) ? '1' : '0' }}"
+                                           data-is-college-specific="{{ !empty($st['is_college_specific']) ? '1' : '0' }}"
+                                           data-voters="{{ $st['voters'] ?? 0 }}"
+                                           data-college-voter-count="{{ $st['college_voter_count'] ?? 0 }}">
                                         <thead class="table-light">
                                             <tr>
                                                 <th>Candidate</th>
                                                 <th>Party</th>
                                                 <th>College</th>
                                                 <th class="text-end">Votes</th>
-                                                <th class="text-end">% (of uploaded)</th>
+                                                <th class="text-end">
+                                                    @if(!empty($st['is_college_specific']))
+                                                        % (of {{ $pos->college?->name ?? 'college' }} voters)
+                                                    @elseif(!empty($st['is_rep']))
+                                                        % (of uploaded)
+                                                    @else
+                                                        % (of voters)
+                                                    @endif
+                                                </th>
                                                 <th class="text-center" style="width: 50px;">
                                                     <i class="bi bi-bar-chart-fill text-muted" title="College Breakdown"></i>
                                                 </th>
@@ -408,18 +447,44 @@
     }
 
     function recalculatePercentages(newTotal) {
-        // Find all percentage cells and recalculate
-        document.querySelectorAll('.results-table tbody tr').forEach(row => {
-            const voteCell = row.cells[3]; // Votes column
-            if (voteCell) {
-                const votes = parseInt(voteCell.textContent.replace(/,/g, ''));
-                const percentageCell = row.cells[4]; // Percentage column
-                
-                if (percentageCell && !isNaN(votes)) {
-                    const newPercentage = (votes / newTotal) * 100;
-                    percentageCell.textContent = newPercentage.toFixed(1) + '%';
-                }
+        // Find all percentage cells and recalculate based on position type
+        document.querySelectorAll('.results-table').forEach(table => {
+            const isRep = table.getAttribute('data-is-rep') === '1';
+            const isCollegeSpecific = table.getAttribute('data-is-college-specific') === '1';
+            const voters = parseInt(table.getAttribute('data-voters')) || 0;
+            const collegeVoterCount = parseInt(table.getAttribute('data-college-voter-count')) || 0;
+            
+            // Determine the denominator for this position
+            let denominator;
+            if (isCollegeSpecific) {
+                // College representatives use their college's voter count
+                denominator = collegeVoterCount;
+            } else if (isRep) {
+                // Other representatives use the custom total (uploaded voters)
+                denominator = newTotal;
+            } else {
+                // Executive positions use the voters count for that position
+                denominator = voters;
             }
+            
+            // Recalculate percentages for all rows in this table
+            table.querySelectorAll('tbody tr.results-row').forEach(row => {
+                const voteCell = row.cells[3]; // Votes column
+                if (voteCell) {
+                    const votes = parseInt(voteCell.textContent.replace(/,/g, ''));
+                    const percentageCell = row.cells[4]; // Percentage column
+                    
+                    if (percentageCell && !isNaN(votes) && denominator > 0) {
+                        const newPercentage = (votes / denominator) * 100;
+                        const badge = percentageCell.querySelector('.badge');
+                        if (badge) {
+                            badge.textContent = newPercentage.toFixed(1) + '%';
+                        } else {
+                            percentageCell.textContent = newPercentage.toFixed(1) + '%';
+                        }
+                    }
+                }
+            });
         });
     }
 

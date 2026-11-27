@@ -173,7 +173,8 @@ class VotingController extends Controller
         $normalized = [];
 
         foreach ($positions as $positionId => $position) {
-            $isRep = Str::contains(Str::upper(trim($position->title)), 'REPRESENTATIVE');
+            $maxSelections = $position->max_selections ?? 1;
+            $allowMultiple = $maxSelections > 1;
 
             if (!array_key_exists($positionId, $votes)) {
                 return back()->withErrors(['votes' => "Missing selection for {$position->title}"])->withInput();
@@ -183,11 +184,11 @@ class VotingController extends Controller
             $selectedCandidateIds = [];
             $isAbstain = false;
 
-            if ($isRep) {
+            if ($allowMultiple) {
                 $selection = is_array($selection) ? $selection : [$selection];
                 $selection = array_values(array_filter($selection, fn ($v) => $v !== null && $v !== ''));
-                if (count($selection) < 1 || count($selection) > 2) {
-                    return back()->withErrors(['votes' => "Select 1–2 candidates for {$position->title}"])->withInput();
+                if (count($selection) < 1 || count($selection) > $maxSelections) {
+                    return back()->withErrors(['votes' => "Select 1–{$maxSelections} candidates for {$position->title}"])->withInput();
                 }
             } else {
                 if (is_array($selection)) {
@@ -271,19 +272,20 @@ class VotingController extends Controller
         // Optimized: Collect all candidate IDs first, then load in single query
         $allCandidateIds = [];
         foreach ($positions as $positionId => $position) {
-            $isRep = Str::contains(Str::upper(trim($position->title)), 'REPRESENTATIVE');
+            $maxSelections = $position->max_selections ?? 1;
+            $allowMultiple = $maxSelections > 1;
             $selection = $selections[$positionId] ?? null;
 
-            if ($isRep) {
+            if ($allowMultiple) {
                 $raw = is_array($selection) ? $selection : [$selection];
-                $raw = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
+                $raw = array_values(array_filter($raw, fn ($v) => $v !== null && $v !== '' && $v !== 'abstain'));
                 $candidateIds = array_values(array_unique(array_filter(array_map(
-                    fn ($v) => ctype_digit($v) ? (int) $v : null,
+                    fn ($v) => is_numeric($v) ? (int) $v : null,
                     $raw
                 ))));
                 $allCandidateIds = array_merge($allCandidateIds, $candidateIds);
             } else {
-                $value = trim((string) $selection);
+                $value = is_array($selection) ? '' : trim((string) $selection);
                 if (ctype_digit($value)) {
                     $allCandidateIds[] = (int) $value;
                 }
@@ -299,22 +301,24 @@ class VotingController extends Controller
         $summary = [];
 
         foreach ($positions as $positionId => $position) {
-            $isRep = Str::contains(Str::upper(trim($position->title)), 'REPRESENTATIVE');
+            $maxSelections = $position->max_selections ?? 1;
+            $allowMultiple = $maxSelections > 1;
             $selection = $selections[$positionId] ?? null;
 
             $isAbstain = false;
             $selectedCandidateIds = [];
 
-            if ($isRep) {
+            if ($allowMultiple) {
+                // Selection is already an array from the confirm method
                 $raw = is_array($selection) ? $selection : [$selection];
-                $raw = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
+                $raw = array_values(array_filter($raw, fn ($v) => $v !== null && $v !== ''));
                 $isAbstain = in_array('abstain', $raw, true);
                 $selectedCandidateIds = array_values(array_unique(array_filter(array_map(
-                    fn ($v) => ctype_digit($v) ? (int) $v : null,
+                    fn ($v) => is_numeric($v) ? (int) $v : null,
                     $raw
                 ))));
             } else {
-                $value = trim((string) $selection);
+                $value = is_array($selection) ? '' : trim((string) $selection);
                 if ($value === 'abstain') {
                     $isAbstain = true;
                 } elseif (ctype_digit($value)) {
@@ -393,17 +397,18 @@ class VotingController extends Controller
             })
             ->keyBy('id');
 
-        DB::transaction(function () use ($election, $positions, $selections) {
+        DB::transaction(function () use ($election, $positions, $selections, $userCollegeId) {
             $auditLines = [];
 
             foreach ($positions as $positionId => $position) {
-                $isRep = Str::contains(Str::upper(trim($position->title)), 'REPRESENTATIVE');
+                $maxSelections = $position->max_selections ?? 1;
+                $allowMultiple = $maxSelections > 1;
                 $selection = $selections[$positionId] ?? null;
 
-                if ($isRep) {
+                if ($allowMultiple) {
                     $selection = is_array($selection) ? $selection : [$selection];
-                    if (count($selection) < 1 || count($selection) > 2) {
-                        throw new \RuntimeException('Invalid representative selection count.');
+                    if (count($selection) < 1 || count($selection) > $maxSelections) {
+                        throw new \RuntimeException('Invalid selection count for ' . $position->title);
                     }
 
                     foreach ($selection as $value) {
@@ -426,7 +431,7 @@ class VotingController extends Controller
                         }
                         $targetCollegeId = $position->college_id ?? $userCollegeId;
                         if ($targetCollegeId !== null && $candidate->college_id && (int)$candidate->college_id !== (int)$targetCollegeId) {
-                            throw new \RuntimeException('Representative candidate must match configured college.');
+                            throw new \RuntimeException('Candidate must match configured college.');
                         }
 
                         Vote::query()->create([
@@ -485,10 +490,11 @@ class VotingController extends Controller
         // Store vote summary for the complete page
         $voteSummary = [];
         foreach ($positions as $positionId => $position) {
-            $isRep = Str::contains(Str::upper(trim($position->title)), 'REPRESENTATIVE');
+            $maxSelections = $position->max_selections ?? 1;
+            $allowMultiple = $maxSelections > 1;
             $selection = $selections[$positionId] ?? null;
 
-            if ($isRep) {
+            if ($allowMultiple) {
                 $raw = is_array($selection) ? $selection : [$selection];
                 $raw = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
                 $isAbstain = in_array('abstain', $raw, true);

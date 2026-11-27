@@ -23,7 +23,11 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        $colleges = College::query()->orderBy('name')->get();
+        // Exclude "Administration" college from registration for CCS voting system
+        $colleges = College::query()
+            ->where('name', '!=', 'Administration')
+            ->orderBy('name')
+            ->get();
 
         return view('auth.register', compact('colleges'));
     }
