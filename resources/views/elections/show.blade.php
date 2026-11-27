@@ -224,6 +224,9 @@
                             </div>
                         </div>
                         <div class="card-body p-4">
+                            <div class="progress mb-3" role="progressbar" aria-label="Ballot completion" aria-valuemin="0" aria-valuemax="{{ $positionCount }}" aria-valuenow="0">
+                                <div id="selectionProgressBar" class="progress-bar" style="width: 0%"></div>
+                            </div>
                             <div class="uvote-status-panel mb-3">
                                 <div class="small text-muted text-uppercase fw-semibold mb-1">Progress</div>
                                 <div id="selectionHint" class="text-muted small">Pick a candidate (or abstain) for each position.</div>
@@ -287,6 +290,7 @@
         var confirmBtn = document.getElementById('confirmBtn');
         var scrollTopBtn = document.getElementById('scrollTopBtn');
         var progressEl = document.getElementById('selectionProgress');
+        var progressBar = document.getElementById('selectionProgressBar');
 
         function getChoiceLabel(block) {
             var titleEl = block.querySelector('.uvote-position-card__header .fs-5') || block.querySelector('.fw-semibold');
@@ -399,6 +403,11 @@
             if (progressEl) {
                 progressEl.textContent = completedCount + '/' + blocks.length;
                 progressEl.className = 'badge ' + (okAll ? 'text-bg-success' : 'text-bg-primary');
+            }
+            if (progressBar) {
+                var progressPercent = blocks.length ? (completedCount / blocks.length) * 100 : 0;
+                progressBar.style.width = progressPercent + '%';
+                progressBar.parentElement.setAttribute('aria-valuenow', String(completedCount));
             }
         }
 
