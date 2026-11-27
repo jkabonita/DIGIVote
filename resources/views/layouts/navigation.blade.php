@@ -1,7 +1,7 @@
-<nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom">
+<nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom py-2">
     <div class="container">
-        <a class="navbar-brand fw-semibold fs-6 d-xl-none lh-1 d-inline-flex align-items-center gap-2" href="{{ route('dashboard') }}">
-            <img src="{{ asset('logo/image_345de637.png') }}" alt="{{ config('app.name') }} logo" style="height: 80px; width: auto;">
+        <a class="navbar-brand fw-semibold fs-6 d-xl-none lh-1 d-inline-flex align-items-center gap-2 me-auto" href="{{ route('dashboard') }}">
+            <img src="{{ asset('logo/image_345de637.png') }}" alt="{{ config('app.name') }} logo" style="height: 40px; width: auto;">
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#digivoNavbar" aria-controls="digivoNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -10,8 +10,8 @@
 
         <div class="collapse navbar-collapse" id="digivoNavbar">
             {{-- Mobile/tablet layout (< xl) --}}
-            <div class="d-xl-none w-100">
-                <ul class="navbar-nav mb-2">
+            <div class="d-xl-none w-100 pt-2">
+                <ul class="navbar-nav mb-3">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
                     </li>
@@ -38,11 +38,11 @@
                     @endif
                 </ul>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3">
                     @auth
-                        <div class="text-muted small">{{ Auth::user()->username ?? Auth::user()->email }}</div>
+                        <div class="text-muted small text-truncate flex-grow-1" style="min-width: 0;">{{ Auth::user()->username ?? Auth::user()->email }}</div>
                         <a class="btn btn-sm btn-outline-secondary" href="{{ route('profile.edit') }}">Profile</a>
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
                             @csrf
                             <button class="btn btn-sm btn-outline-danger" type="submit">Log out</button>
                         </form>
@@ -90,9 +90,9 @@
                 <div class="digivo-nav-right">
                     <div class="d-flex align-items-center gap-2">
                         @auth
-                            <div class="text-muted small">{{ Auth::user()->username ?? Auth::user()->email }}</div>
+                            <div class="text-muted small text-truncate" style="max-width: 12rem;">{{ Auth::user()->username ?? Auth::user()->email }}</div>
                             <a class="btn btn-sm btn-outline-secondary" href="{{ route('profile.edit') }}">Profile</a>
-                            <form method="POST" action="{{ route('logout') }}">
+                            <form method="POST" action="{{ route('logout') }}" class="m-0">
                                 @csrf
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Log out</button>
                             </form>
