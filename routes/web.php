@@ -64,6 +64,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/results/{election}', [ResultController::class, 'show'])->middleware('admin')->name('results.show');
     Route::get('/results/{election}/export', [ResultController::class, 'exportPdf'])->middleware('admin')->name('results.export');
     Route::get('/results/{election}/export.csv', [ResultController::class, 'export'])->middleware('admin')->name('results.export.csv');
+    Route::get('/results/{election}/export-voters.csv', [ResultController::class, 'exportVoterDetails'])->middleware('admin')->name('results.export.voters');
     Route::get('/results/{election}/turnout', [ResultController::class, 'turnout'])->middleware('admin')->name('results.turnout');
 });
 
