@@ -2,9 +2,24 @@
 
 DEJAVOTE (Digital Election Joint Access Voting System) is a Laravel application for setting up campus elections, managing candidates and eligible voters, collecting ballots, and reviewing election results.
 
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+[![Blade](https://img.shields.io/badge/Views-Blade-F05340?logo=laravel&logoColor=white)](https://laravel.com/docs/blade)
+[![Tailwind CSS](https://img.shields.io/badge/CSS-Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Bootstrap](https://img.shields.io/badge/UI-Bootstrap%205-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![Alpine.js](https://img.shields.io/badge/JS-Alpine.js-8BC0D0?logo=alpinedotjs&logoColor=111827)](https://alpinejs.dev/)
+[![Vite](https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?logo=firebase&logoColor=111827)](https://firebase.google.com/)
+[![Composer](https://img.shields.io/badge/Packages-Composer-885630?logo=packagist&logoColor=white)](https://getcomposer.org/)
+[![npm](https://img.shields.io/badge/Packages-npm-CB3837?logo=npm&logoColor=white)](https://www.npmjs.com/)
+
 ## Contents
 
 - [Features](#features)
+- [Technology Stack](#technology-stack)
 - [Technology](#technology)
 - [Requirements](#requirements)
 - [Local Setup](#local-setup)
@@ -26,6 +41,30 @@ DEJAVOTE (Digital Election Joint Access Voting System) is a Laravel application 
 - Audit-log records for supported administrative and voting actions.
 
 Access to administrative screens and election actions is controlled by the application's authentication and authorization middleware.
+
+## Technology Stack
+
+### Application
+
+| Area | Technology |
+| --- | --- |
+| Backend language | PHP 8.2+ |
+| Application framework | Laravel 12 |
+| Server-rendered views | Blade templates |
+| Frontend styling | Tailwind CSS and Bootstrap 5 |
+| Frontend behavior | Alpine.js and Axios |
+| Asset bundling | Vite |
+
+### Data and Services
+
+| Area | Technology |
+| --- | --- |
+| Default database | SQLite |
+| Supported relational database | MySQL or PostgreSQL-compatible Laravel configuration |
+| Authentication provider | Laravel authentication and Firebase Google sign-in |
+| Dependency management | Composer and npm |
+| PDF generation | DomPDF |
+| PDF parsing | Smalot PDF Parser |
 
 ## Technology
 
