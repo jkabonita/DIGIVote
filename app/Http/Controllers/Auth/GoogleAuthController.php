@@ -116,7 +116,11 @@ class GoogleAuthController extends Controller
             return redirect()->route('login')->with('status', 'Session expired. Please sign in again.');
         }
 
-        $colleges = College::query()->orderBy('name')->get();
+        // Exclude "Administration" college from profile completion for CCS voting system
+        $colleges = College::query()
+            ->where('name', '!=', 'Administration')
+            ->orderBy('name')
+            ->get();
 
         return view('auth.google-complete-profile', [
             'googleData' => $googleData,
