@@ -6,41 +6,51 @@ A secure, modern online voting system built with Laravel 12 for conducting digit
 
 ### Core Functionality
 - **Secure Voting System** - One-time voting with cryptographic verification
+- **Multi-Candidate Selection** - Support for positions requiring multiple selections (e.g., P.R.O. with 2 selections)
 - **Real-time Results** - Live election results with detailed analytics
+- **College-Wise Analytics** - Vote breakdown by college for each candidate
 - **Multi-Election Support** - Manage multiple elections simultaneously
 - **Role-Based Access Control** - Admin and voter roles with granular permissions
-- **Email OTP Verification** - Secure enrollment verification via one-time passwords
-- **Google OAuth Integration** - Streamlined authentication with Google Sign-In
-- **PDF Export** - Generate professional election result reports
-- **CSV Export** - Export detailed voting data for analysis
+- **Email OTP Verification** - Secure enrollment verification with attempt limits
+- **Google OAuth Integration** - Streamlined authentication with Firebase and profile completion
+- **PDF Export** - Generate professional election result reports with anonymous mode
+- **CSV Export** - Export detailed voting data and voter information for analysis
 
 ### Admin Features
 - **Election Management** - Create, publish, open, close, and extend elections
 - **Candidate Management** - Add candidates with photos, platforms, and party affiliations
-- **Position Management** - Configure voting positions (President, VP, etc.)
+- **Position Management** - Configure voting positions with customizable max selections (1-10)
 - **College/Department Management** - Organize voters by college or department
 - **User Management** - Manage voter accounts and permissions
 - **Party List Management** - Create and manage political parties
 - **Platform Management** - Define candidate platforms and manifestos
 - **Voter List Import** - Bulk import eligible voters via XLSX
 - **Student ID Verification** - PDF-based student ID extraction and validation
-- **Turnout Analytics** - Track voter participation by college and demographics
+- **Turnout Analytics** - Track voter participation by college with detailed breakdowns
+- **Anonymous Export** - Generate PDF reports hiding party affiliations for privacy
+- **Detailed Voter Export** - CSV export with complete voting records (headerless for Excel Find)
 - **Audit Logs** - Complete audit trail of all system activities
 
 ### Security Features
 - **Admin Kill Code** - Additional security layer for sensitive admin operations
+- **OTP Attempt Limits** - Maximum 5 attempts to prevent brute force attacks
+- **Firebase ID Token Validation** - Secure Google OAuth implementation
 - **Rate Limiting** - Protection against brute force and spam attacks
 - **Session Management** - Secure session handling with database storage
 - **Vote Encryption** - Secure vote storage and verification
-- **OTP Expiration** - Time-limited one-time passwords
+- **OTP Expiration & Auto-Deletion** - Time-limited OTPs deleted after successful registration
 - **CSRF Protection** - Built-in Laravel CSRF protection
 - **SQL Injection Prevention** - Parameterized queries and ORM protection
+- **Vote Confirmation Code** - 6-digit verification code for vote submission
 
 ### Performance Optimizations
-- **Election Caching** - Redis-based caching for active elections
+- **Election Caching** - Redis/database-based caching for active elections (5 min) and closed elections (1 hour)
+- **Vote Statistics Caching** - Cached user votes and election data for faster page loads
 - **Database Indexing** - Optimized queries with strategic indexes
+- **Single-Query Vote Counting** - Optimized vote statistics with grouped queries
 - **Queue System** - Asynchronous email sending and background jobs
 - **Eager Loading** - Optimized database queries to prevent N+1 problems
+- **College Breakdown Optimization** - Single query for all candidate vote distributions
 
 ## 📋 Requirements
 
@@ -102,10 +112,18 @@ MAIL_PASSWORD=your-password
 MAIL_FROM_ADDRESS=noreply@digivote.com
 MAIL_FROM_NAME="${APP_NAME}"
 
-# Google OAuth (optional)
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
+# Google OAuth (Firebase)
+GOOGLE_CLIENT_ID=your-firebase-client-id
+GOOGLE_CLIENT_SECRET=your-firebase-client-secret
 GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+
+# Firebase Configuration (for Google Sign-In)
+VITE_FIREBASE_API_KEY=your-firebase-api-key
+VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+VITE_FIREBASE_APP_ID=your-app-id
 
 # Queue Configuration
 QUEUE_CONNECTION=database
@@ -303,19 +321,60 @@ php artisan test --coverage
 
 ## 📊 Database Schema
 
+## 🆕 Recent Updates (v2.0 - January 2026)
+
+### Multi-Candidate Selection System
+- Positions now support configurable multiple selections (1-10 candidates per position)
+- Checkbox-based ballot interface with real-time selection counter
+- Example: P.R.O. position can allow voters to select 2 candidates
+- Validation ensures voters stay within configured limits
+- Complete vote summary displays all selected candidates
+
+### Enhanced Results Analytics
+- **College-Wise Breakdown**: Each candidate shows vote distribution across all colleges
+- **Turnout Tracking**: Per-position and per-college voter participation statistics
+- **Anonymous Mode**: PDF export option to hide party affiliations for unbiased reporting
+- **Custom Total**: Support for custom voter total in percentage calculations
+- **Detailed Export**: CSV export of complete voting records (headerless format for Excel Find accuracy)
+
+### Google Authentication Enhancements
+- Secure Firebase OAuth implementation with server-side token validation
+- Multi-step profile completion for new Google users
+- Automatic account linking for existing email users
+- Temporary password generation for backup login
+- Welcome emails with credentials sent immediately
+
+### Security Improvements
+- OTP attempt limits (max 5) to prevent brute force attacks
+- Automatic OTP deletion after successful registration (privacy enhancement)
+- Enhanced session management for OAuth flows
+- Server-side validation for all authentication flows
+- Vote confirmation codes for double-verification
+
+### Database Changes
+- Added `max_selections` column to `positions` table (default: 1, range: 1-10)
+- Enhanced vote tracking with abstention support per position
+- Improved college-specific vote analytics
+
+For detailed changelog, see commit history from `fdb6593` to `800febc` (13 commits).
+
+## 📊 Database Schema
+
 ### Key Tables
 
-- **users** - User accounts (voters and admins)
-- **elections** - Election configurations
-- **positions** - Voting positions (President, VP, etc.)
-- **candidates** - Candidate information
-- **votes** - Encrypted vote records
-- **colleges** - College/department organization
-- **party_lists** - Political parties
-- **platforms** - Candidate platforms
-- **voter_lists** - Eligible voter lists
-- **enrollment_otps** - OTP verification records
-- **audit_logs** - System audit trail
+- **users** - User accounts (voters and admins) with Google OAuth support
+- **elections** - Election configurations with lifecycle management
+- **positions** - Voting positions with configurable max_selections (1-10)
+- **candidates** - Candidate information with party and college affiliations
+- **votes** - Encrypted vote records with abstention support
+- **colleges** - College/department organization for filtering
+- **party_lists** - Political parties and affiliations
+- **platforms** - Candidate platforms and manifestos
+- **voter_lists** - Eligible voter lists per college
+- **enrollment_otps** - OTP verification records with attempt tracking
+- **audit_logs** - System audit trail with detailed action logging
+- **user_lists** - Student enrollment lists for turnout calculations
+- **student_list_entries** - Individual student records from uploads
 
 ## 🔐 Security Best Practices
 
