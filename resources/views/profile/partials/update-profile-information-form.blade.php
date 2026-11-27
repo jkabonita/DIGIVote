@@ -5,7 +5,7 @@
                 <span class="digivo-mini-icon is-primary"><i class="bi bi-person-lines-fill"></i></span>
                 <span>Profile information</span>
             </div>
-            <div class="text-muted small">Update your name. Your email address is locked.</div>
+            <div class="text-muted small">Your name and email address are locked for account security.</div>
         </div>
         @if (session('status') === 'profile-updated')
             <span class="badge text-bg-success">Saved</span>
@@ -22,7 +22,14 @@
 
         <div class="mb-3">
             <label class="form-label" for="name">Name</label>
-            <input id="name" name="name" type="text" class="form-control" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input id="name" type="text" class="form-control" value="{{ $user->name }}" readonly disabled aria-describedby="name-lock-note">
+            </div>
+            <input type="hidden" name="name" value="{{ $user->name }}">
+            <div id="name-lock-note" class="text-muted small mt-2">
+                Name changes are disabled. Contact an admin if you need to update it.
+            </div>
             @error('name')
                 <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
