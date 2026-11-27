@@ -11,6 +11,7 @@ class Position extends Model
         'description',
         'election_id',
         'college_id',
+        'max_selections',
     ];
 
     public function election()
