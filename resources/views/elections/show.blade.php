@@ -11,53 +11,54 @@
     </x-slot>
 
     <div class="py-4">
+        <style>
+            @media (min-width: 992.01px) {
+                .uvote-ballot-sidebar {
+                    position: sticky !important;
+                    top: 1rem;
+                    align-self: flex-start;
+                    height: calc(100vh - 2rem);
+                    max-height: calc(100vh - 2rem);
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                .uvote-ballot-sidebar .card-header {
+                    flex: 0 0 auto;
+                }
+
+                .uvote-ballot-sidebar .card-body {
+                    min-height: 0;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: hidden;
+                }
+
+                .uvote-ballot-sidebar .uvote-selection-list {
+                    min-height: 0;
+                    flex: 1 1 auto;
+                    overflow-y: auto;
+                    overscroll-behavior: contain;
+                }
+
+                .uvote-ballot-sidebar .uvote-sidebar-actions {
+                    flex: 0 0 auto;
+                }
+            }
+
+            @media (max-width: 991.98px) {
+                .uvote-ballot-sidebar {
+                    position: static !important;
+                    height: auto;
+                    max-height: none;
+                }
+            }
+        </style>
+
         <div class="container">
             @php
                 $positionCount = $positions->count();
-                $candidateCount = $positions->reduce(function ($carry, $position) use ($candidatesByPosition) {
-                    return $carry + (($candidatesByPosition[$position->id] ?? collect())->count());
-                }, 0);
             @endphp
-
-            <div class="card uvote-ballot-hero shadow-sm mb-4">
-                <div class="card-body p-4 p-lg-5">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-8">
-                            <div class="uvote-voter-kicker text-primary">Live ballot</div>
-                            <h1 class="h2 fw-semibold mb-2">{{ $election->title }}</h1>
-                            <p class="text-muted mb-0">
-                                {{ $election->description ?: 'Review each position carefully, choose your preferred candidates, and confirm once every section is complete.' }}
-                            </p>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="row g-3">
-                                <div class="col-6">
-                                    <div class="uvote-summary-tile">
-                                        <div class="small text-muted">Positions</div>
-                                        <div class="h3 mb-0">{{ $positionCount }}</div>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="uvote-summary-tile">
-                                        <div class="small text-muted">Candidates</div>
-                                        <div class="h3 mb-0">{{ $candidateCount }}</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="uvote-election-meta mt-3">
-                                <div class="uvote-election-meta-item">
-                                    <i class="bi bi-info-circle"></i>
-                                    <span>Select one candidate per role, or up to the maximum allowed for positions with multiple selections.</span>
-                                </div>
-                                <div class="uvote-election-meta-item">
-                                    <i class="bi bi-shield-check"></i>
-                                    <span>You can abstain on any position if you do not want to select a candidate.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <div class="row g-4 align-items-start">
                 <div class="col-lg-8">
@@ -216,7 +217,7 @@
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="card shadow-sm position-sticky uvote-ballot-sidebar" style="top: 1rem;">
+                    <div class="card shadow-sm uvote-ballot-sidebar">
                         <div class="card-header fw-semibold">
                             <div class="d-flex justify-content-between align-items-center gap-2">
                                 <span>Your selections</span>
