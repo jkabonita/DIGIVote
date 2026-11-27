@@ -37,6 +37,12 @@
                     <textarea class="form-control" name="description" rows="3">{{ old('description') }}</textarea>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label">Maximum Selections</label>
+                    <input type="number" class="form-control" name="max_selections" value="{{ old('max_selections', 1) }}" min="1" max="10" required>
+                    <div class="form-text">Number of candidates voters can select for this position (e.g., 2 for P.R.O., 1 for President).</div>
+                </div>
+
                 <div class="digivo-admin-section-title mt-4 mb-3">
                     <div class="fw-semibold">Representative filtering</div>
                     <div class="text-muted small">Optional college restriction for representative roles.</div>
