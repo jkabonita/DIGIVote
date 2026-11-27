@@ -108,20 +108,17 @@
             </div>
         </div>
 
-        <div class="row g-4">
-            <div class="col-12">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <section class="uvote-dashboard-section" aria-labelledby="active-elections-heading">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
                     <div>
-                        <div class="h5 mb-0 fw-semibold">Active elections</div>
+                        <h2 id="active-elections-heading" class="h5 mb-1 fw-semibold">Active elections</h2>
                         <div class="text-muted small">Open ballots you can participate in right now.</div>
                     </div>
                     <a class="btn btn-sm btn-outline-primary" href="{{ route('elections.index') }}">
                         View all <i class="bi bi-arrow-right ms-1"></i>
                     </a>
-                </div>
+            </div>
 
-                <div class="card shadow-sm">
-                    <div class="card-body p-3 p-md-4">
                         @if ($elections->count())
                             <div class="row g-3">
                                 @foreach ($elections as $election)
@@ -183,10 +180,7 @@
                                 <div class="text-muted">Check back later—new elections will appear here when voting opens.</div>
                             </div>
                         @endif
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
 </x-app-layout>
 
