@@ -47,7 +47,7 @@
                             <div class="uvote-election-meta mt-3">
                                 <div class="uvote-election-meta-item">
                                     <i class="bi bi-info-circle"></i>
-                                    <span>Select one candidate per role, or up to two for representative positions.</span>
+                                    <span>Select one candidate per role, or up to the maximum allowed for positions with multiple selections.</span>
                                 </div>
                                 <div class="uvote-election-meta-item">
                                     <i class="bi bi-shield-check"></i>
@@ -65,10 +65,11 @@
                 @csrf
 
                 @foreach ($positions as $position)
-                    @php($isRep = str_contains(strtoupper(trim($position->title)), 'REPRESENTATIVE'))
+                    @php($maxSelections = $position->max_selections ?? 1)
+                    @php($allowMultiple = $maxSelections > 1)
                     @php($items = $candidatesByPosition[$position->id] ?? collect())
 
-                    <div class="card mb-3 uvote-position-card" data-position-block data-position-id="{{ $position->id }}" data-is-rep="{{ $isRep ? '1' : '0' }}">
+                    <div class="card mb-3 uvote-position-card" data-position-block data-position-id="{{ $position->id }}" data-allow-multiple="{{ $allowMultiple ? '1' : '0' }}" data-max-selections="{{ $maxSelections }}">
                         <div class="card-header uvote-position-card__header d-flex justify-content-between align-items-start gap-3">
                             <div>
                                 <div class="small text-uppercase text-muted fw-semibold mb-1">Position {{ $loop->iteration }} of {{ $positionCount }}</div>
@@ -77,16 +78,16 @@
                                 <div class="small text-muted mt-1">{{ $position->description }}</div>
                             @endif
                                 <div class="small text-muted mt-2">
-                                    @if ($isRep)
-                                        Choose up to 2 candidates, or abstain from this position.
+                                    @if ($allowMultiple)
+                                        Choose up to {{ $maxSelections }} candidates, or abstain from this position.
                                     @else
                                         Choose 1 candidate, or abstain from this position.
                                     @endif
                                 </div>
                             </div>
                             <div class="text-muted small text-nowrap">
-                                @if ($isRep)
-                                    <span class="badge text-bg-light border"><span data-rep-count>0</span>/2 selected</span>
+                                @if ($allowMultiple)
+                                    <span class="badge text-bg-light border"><span data-selection-count>0</span>/{{ $maxSelections }} selected</span>
                                 @else
                                     <span data-position-status class="badge text-bg-secondary">Not selected</span>
                                 @endif
@@ -97,7 +98,7 @@
                             @if ($items->isEmpty())
                                 <div class="text-muted">No candidates available.</div>
                             @else
-                                @if ($isRep)
+                                @if ($allowMultiple)
                                     <div class="row g-3">
                                         @foreach ($items as $c)
                                             <div class="col-12 col-md-6">
@@ -291,10 +292,10 @@
             var titleEl = block.querySelector('.uvote-position-card__header .fs-5') || block.querySelector('.fw-semibold');
             var posTitle = (titleEl || {}).textContent || 'Position';
             var posId = block.getAttribute('data-position-id');
-            var isRep = block.getAttribute('data-is-rep') === '1';
+            var allowMultiple = block.getAttribute('data-allow-multiple') === '1';
             var abstainEl = block.querySelector('[data-abstain="1"]');
 
-            if (isRep) {
+            if (allowMultiple) {
                 var checked = Array.prototype.slice.call(block.querySelectorAll('input[type="checkbox"].btn-check:checked'))
                     .filter(function (el) { return el.value !== 'abstain'; });
                 var abstainChecked = !!(abstainEl && abstainEl.checked);
@@ -315,11 +316,14 @@
         }
 
         function enforceRepMax(block) {
-            if (block.getAttribute('data-is-rep') !== '1') return;
+            var allowMultiple = block.getAttribute('data-allow-multiple') === '1';
+            if (!allowMultiple) return;
+            
+            var maxSelections = parseInt(block.getAttribute('data-max-selections') || '1', 10);
             var abstain = block.querySelector('[data-abstain="1"]');
             var chosen = Array.prototype.slice.call(block.querySelectorAll('input[type="checkbox"].btn-check'))
                 .filter(function (el) { return el.value !== 'abstain' && el.checked; });
-            var countEl = block.querySelector('[data-rep-count]');
+            var countEl = block.querySelector('[data-selection-count]');
             if (countEl) countEl.textContent = String(chosen.length);
 
             // If abstain is selected, clear others.
@@ -333,10 +337,10 @@
                 if (abstain) abstain.checked = false;
             }
 
-            // Hard limit 2
-            if (chosen.length > 2) {
+            // Hard limit to max_selections
+            if (chosen.length > maxSelections) {
                 chosen[chosen.length - 1].checked = false;
-                chosen = chosen.slice(0, 2);
+                chosen = chosen.slice(0, maxSelections);
                 if (countEl) countEl.textContent = String(chosen.length);
             }
         }
@@ -352,8 +356,8 @@
                 }
             });
 
-            var isRep = block.getAttribute('data-is-rep') === '1';
-            if (!isRep) {
+            var allowMultiple = block.getAttribute('data-allow-multiple') === '1';
+            if (!allowMultiple) {
                 var badge = block.querySelector('[data-position-status]');
                 if (!badge) return;
                 var selected = block.querySelector('input[type="radio"].btn-check:checked');
