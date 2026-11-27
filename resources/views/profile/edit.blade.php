@@ -23,7 +23,7 @@
                             <div>
                                 <div class="uvote-voter-kicker mb-1">Account</div>
                                 <div class="h3 mb-1">Keep your profile up to date</div>
-                                <div class="opacity-75">Your email is locked for security. You can update your name and password anytime.</div>
+                                <div class="opacity-75">Your name and email are locked for security. You can update your password anytime.</div>
                             </div>
                         </div>
                         <div class="uvote-profile-meta">
