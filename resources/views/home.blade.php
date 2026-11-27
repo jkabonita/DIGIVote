@@ -4,7 +4,6 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ config('app.name') }}</title>
-
         @if (file_exists(public_path('build/manifest.json')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -13,329 +12,224 @@
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         @endif
     </head>
-    <body class="bg-light">
+    <body>
         <style>
+            :root {
+                color-scheme: light;
+                --home-ink: #172b3a;
+                --home-muted: #5d6b78;
+                --home-line: #dce4e9;
+                --home-blue: #1769aa;
+                --home-blue-dark: #105485;
+                --home-green: #16745b;
+            }
+            * { box-sizing: border-box; }
             body {
-                background: #0d6efd;
                 min-height: 100vh;
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                margin: 0;
+                background: #f4f7f8;
+                color: var(--home-ink);
+                font-family: 'Instrument Sans', 'Segoe UI', Arial, sans-serif;
+                -webkit-font-smoothing: antialiased;
             }
-            .hero-container {
-                min-height: 100vh;
-                display: flex;
-                align-items: center;
-                padding: 2rem 0;
-            }
-            .hero-card {
-                background: white;
-                border-radius: 1.5rem;
-                box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-                overflow: hidden;
-                border: none;
-            }
-            .hero-badge {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.5rem 1rem;
-                border-radius: 999px;
-                background: rgba(13, 110, 253, 0.15);
-                border: 1.5px solid rgba(13, 110, 253, 0.3);
-                color: #0d6efd;
-                font-weight: 700;
-                font-size: 0.875rem;
-                letter-spacing: 0.025em;
-            }
-            .hero-title {
-                font-size: 2.5rem;
-                font-weight: 800;
-                color: #0d6efd;
-                margin-bottom: 0.75rem;
-                line-height: 1.2;
-            }
-            .hero-subtitle {
-                color: #64748b;
-                font-size: 1.05rem;
-                line-height: 1.6;
-            }
+            .home-shell { min-height: 100vh; display: flex; flex-direction: column; }
+            .site-header { border-bottom: 1px solid var(--home-line); background: #fff; }
+            .site-header-inner, .home-main, .footer-inner { width: min(100% - 48px, 1180px); margin: 0 auto; }
+            .site-header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+            .brand-lockup { display: inline-flex; align-items: center; gap: 12px; color: var(--home-ink); text-decoration: none; min-width: 0; }
+            .brand-lockup img { width: 48px; height: 42px; object-fit: contain; }
+            .brand-name { display: block; font-weight: 800; font-size: 1rem; line-height: 1.2; }
+            .brand-description { display: block; color: var(--home-muted); font-size: 0.78rem; margin-top: 3px; }
+            .header-link { color: var(--home-blue-dark); font-weight: 650; text-decoration: none; white-space: nowrap; }
+            .header-link:hover { color: var(--home-blue); text-decoration: underline; text-underline-offset: 4px; }
+            .home-main { flex: 1; padding: 68px 0 52px; }
+            .intro-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); gap: 64px; align-items: center; }
+            .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--home-green); font-size: 0.78rem; font-weight: 750; text-transform: uppercase; }
+            .eyebrow-mark { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 7px; background: #e5f3ee; }
+            .hero-title { max-width: 680px; margin: 20px 0; color: var(--home-ink); font-size: 3.25rem; line-height: 1.08; font-weight: 800; }
+            .hero-accent { display: block; color: var(--home-blue); }
+            .hero-subtitle { max-width: 620px; margin: 0; color: var(--home-muted); font-size: 1.08rem; line-height: 1.7; }
+            .access-panel { display: grid; gap: 11px; padding: 26px; background: #fff; border: 1px solid var(--home-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(23, 43, 58, 0.04); }
+            .access-label { margin: 0; color: var(--home-ink); font-size: 1.15rem; font-weight: 750; }
+            .access-helper { margin: -4px 0 7px; color: var(--home-muted); font-size: 0.87rem; line-height: 1.6; }
+            .campus-email-note { margin: 1px 0 0; color: var(--home-muted); font-size: 0.75rem; text-align: center; }
             .btn-modern {
-                padding: 0.875rem 1.75rem;
-                border-radius: 0.75rem;
-                font-weight: 600;
-                font-size: 0.95rem;
-                transition: all 0.2s ease;
-                border: none;
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
+                min-height: 50px; width: 100%; padding: 12px 18px; border: 1px solid transparent; border-radius: 7px;
+                font: inherit; font-size: 0.94rem; font-weight: 700; text-decoration: none; cursor: pointer;
+                display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+                transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
             }
-            .btn-primary-gradient {
-                background: #0d6efd;
-                color: white;
-                box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+            .btn-primary-gradient { background: var(--home-blue); color: #fff; }
+            .btn-primary-gradient:hover { background: var(--home-blue-dark); color: #fff; }
+            .btn-outline-modern, .btn-google-modern { background: #fff; border-color: #bccbd4; color: var(--home-ink); }
+            .btn-outline-modern:hover, .btn-google-modern:hover { background: #f1f6f8; border-color: #718896; color: var(--home-ink); }
+            .btn-modern:focus-visible, .header-link:focus-visible, .brand-lockup:focus-visible { outline: 3px solid #edaa44; outline-offset: 3px; }
+            .election-section { margin-top: 48px; padding: 24px 28px; border: 1px solid var(--home-line); border-radius: 14px; background: #fff; }
+            .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+            .section-heading h2 { margin: 0; color: var(--home-ink); font-size: 1.1rem; font-weight: 750; }
+            .section-caption { margin: 5px 0 0; color: var(--home-muted); font-size: 0.9rem; }
+            .status-badge-live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 5px; background: #e5f3ee; color: #126149; font-size: 0.75rem; font-weight: 750; }
+            .status-badge-live .pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+            .election-content { padding: 20px 0 0; border-top: 1px solid #e7edf0; }
+            .election-title { margin: 0 0 8px; color: var(--home-ink); font-size: 1.35rem; font-weight: 750; }
+            .election-description { max-width: 760px; margin: 0 0 20px; color: var(--home-muted); line-height: 1.65; }
+            .info-list { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0 0 20px; }
+            .info-row-modern { display: flex; align-items: center; gap: 10px; color: var(--home-muted); font-size: 0.9rem; }
+            .info-icon-modern { color: var(--home-green); font-size: 1rem; }
+            .alert-info-modern { display: flex; align-items: center; gap: 10px; color: #315e75; font-size: 0.92rem; }
+            .no-election-state { display: flex; align-items: center; gap: 18px; padding: 20px 0 0; border-top: 1px solid #e7edf0; }
+            .no-election-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 8px; background: #e9f0f3; color: #486878; font-size: 1.25rem; }
+            .no-election-state h3 { margin: 0 0 4px; color: var(--home-ink); font-size: 1rem; font-weight: 750; }
+            .no-election-state p { margin: 0; color: var(--home-muted); font-size: 0.92rem; line-height: 1.55; }
+            .secure-warning-modern { margin-top: 4px; padding: 11px 12px; display: flex; align-items: flex-start; gap: 9px; border: 1px solid #e8c981; border-radius: 6px; background: #fff8e8; color: #75520c; font-size: 0.83rem; line-height: 1.45; }
+            .voting-guide { margin-top: 38px; }
+            .guide-title { margin: 0 0 18px; font-size: 0.78rem; color: var(--home-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+            .guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 0; margin: 0; list-style: none; }
+            .guide-step { display: flex; align-items: flex-start; gap: 13px; }
+            .step-number { flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; color: var(--home-blue-dark); background: #e5edf3; border-radius: 50%; font-size: 0.8rem; font-weight: 750; }
+            .step-title { margin: 2px 0 5px; color: var(--home-ink); font-size: 0.93rem; font-weight: 700; }
+            .step-description { margin: 0; color: var(--home-muted); font-size: 0.85rem; line-height: 1.6; }
+            .site-footer { border-top: 1px solid var(--home-line); background: #fff; }
+            .footer-inner { min-height: 64px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px; color: var(--home-muted); font-size: 0.82rem; }
+            .footer-inner strong { color: var(--home-ink); }
+            @media (max-width: 760px) {
+                .site-header-inner, .home-main, .footer-inner { width: min(100% - 32px, 1180px); }
+                .site-header-inner { min-height: 64px; }
+                .brand-lockup img { width: 36px; height: 36px; }
+                .brand-description { display: none; }
+                .home-main { padding: 42px 0 36px; }
+                .intro-grid { grid-template-columns: 1fr; gap: 30px; }
+                .hero-title { margin-top: 16px; font-size: 2.35rem; }
+                .hero-subtitle { font-size: 1rem; }
+                .access-panel { max-width: none; padding: 22px; }
+                .election-section { margin-top: 28px; padding: 22px; }
+                .no-election-state { align-items: flex-start; gap: 12px; }
+                .guide-steps { grid-template-columns: 1fr; gap: 20px; }
+                .footer-inner { min-height: 70px; padding: 13px 0; }
             }
-            .btn-primary-gradient:hover {
-                background: #0b5ed7;
-                box-shadow: 0 6px 20px rgba(13, 110, 253, 0.5);
-                transform: translateY(-2px);
-                color: white;
-            }
-            .btn-outline-modern {
-                background: white;
-                color: #0d6efd;
-                border: 2px solid #0d6efd;
-            }
-            .btn-outline-modern:hover {
-                background: #0d6efd;
-                color: white;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
-            }
-            .btn-google-modern {
-                background: white;
-                color: #2d3748;
-                border: 2px solid #e2e8f0;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            }
-            .btn-google-modern:hover {
-                border-color: #cbd5e0;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-                transform: translateY(-2px);
-                color: #2d3748;
-            }
-            .election-card-modern {
-                background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-                border: 2px solid #e2e8f0;
-                border-radius: 1.25rem;
-                padding: 2rem;
-                transition: all 0.3s ease;
-            }
-            .election-card-modern:hover {
-                border-color: #0d6efd;
-                box-shadow: 0 8px 24px rgba(13, 110, 253, 0.15);
-                transform: translateY(-4px);
-            }
-            .status-badge-live {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.5rem 1rem;
-                background: #198754;
-                color: white;
-                border-radius: 999px;
-                font-weight: 700;
-                font-size: 0.875rem;
-                box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
-            }
-            .status-badge-live .pulse {
-                width: 8px;
-                height: 8px;
-                background: white;
-                border-radius: 50%;
-                animation: pulse 2s infinite;
-            }
-            @keyframes pulse {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.5; }
-            }
-            .info-row-modern {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                padding: 1rem;
-                background: white;
-                border-radius: 0.75rem;
-                border: 1px solid #e2e8f0;
-            }
-            .info-icon-modern {
-                width: 40px;
-                height: 40px;
-                border-radius: 0.625rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: rgba(13, 110, 253, 0.1);
-                color: #0d6efd;
-                font-size: 1.25rem;
-            }
-            .alert-info-modern {
-                background: #cfe2ff;
-                border: 2px solid #0d6efd;
-                border-radius: 0.875rem;
-                padding: 1rem 1.25rem;
-                display: flex;
-                align-items: center;
-                gap: 0.875rem;
-                color: #084298;
-            }
-            .alert-info-modern i {
-                font-size: 1.5rem;
-            }
-            .no-election-card {
-                text-align: center;
-                padding: 3rem 2rem;
-                background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-                border: 2px dashed #cbd5e0;
-                border-radius: 1.25rem;
-            }
-            .no-election-icon {
-                width: 80px;
-                height: 80px;
-                margin: 0 auto 1.5rem;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #f1f5f9;
-                color: #94a3b8;
-                font-size: 2.5rem;
-            }
-            .footer-modern {
-                margin-top: 2rem;
-                padding-top: 1.5rem;
-                border-top: 2px solid rgba(255,255,255,0.2);
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 1rem;
-                color: rgba(255,255,255,0.9);
-                font-size: 0.9rem;
-            }
-            .secure-warning-modern {
-                background: #fef3c7;
-                border: 2px solid #fbbf24;
-                border-radius: 0.75rem;
-                padding: 0.875rem 1rem;
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                color: #92400e;
-                font-size: 0.875rem;
-                margin-top: 0.75rem;
+            @media (prefers-reduced-motion: reduce) {
+                *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
             }
         </style>
+        <div class="home-shell">
+            <header class="site-header">
+                <div class="site-header-inner">
+                    <a class="brand-lockup" href="{{ url('/') }}" aria-label="{{ config('app.name') }} home">
+                        <img src="{{ asset('logo/image_345de637.png') }}" alt="">
+                        <span>
+                            <span class="brand-name">DEJAVOTE</span>
+                            <span class="brand-description">Campus elections, made clear</span>
+                        </span>
+                    </a>
+                    <a class="header-link" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</a>
+                </div>
+            </header>
 
-        <div class="hero-container">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-xl-10 col-lg-11">
-                        <div class="card hero-card">
-                            <div class="card-body p-4 p-md-5">
-                                <!-- Header Section -->
-                                <div class="row align-items-center g-4 mb-5">
-                                    <div class="col-lg-7">
-                                        <div class="hero-badge mb-3">
-                                            <i class="bi bi-shield-check"></i>
-                                            <span>SECURE CAMPUS ELECTIONS</span>
-                                        </div>
-                                        <h1 class="hero-title">{{ config('app.name') }}</h1>
-                                        <p class="hero-subtitle">
-                                            A modern, secure, and transparent voting platform designed for creating elections, verifying students, and publishing real-time results.
-                                        </p>
-                                    </div>
-                                    <div class="col-lg-5">
-                                        <div class="d-flex flex-column gap-3">
-                                            <a href="{{ route('login') }}" class="btn btn-modern btn-outline-modern">
-                                                <i class="bi bi-box-arrow-in-right"></i>
-                                                Sign In to Dashboard
-                                            </a>
-                                            <a href="{{ route('register') }}" class="btn btn-modern btn-primary-gradient">
-                                                <i class="bi bi-person-plus"></i>
-                                                Create New Account
-                                            </a>
-                                            <button type="button" id="googleSignInBtnHome" class="btn btn-modern btn-google-modern">
-                                                <svg width="20" height="20" viewBox="0 0 24 24">
-                                                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                                                </svg>
-                                                <span>Continue with CSPC Email</span>
-                                            </button>
-                                            <div id="secureContextWarning" class="secure-warning-modern" style="display: none;">
-                                                <i class="bi bi-exclamation-triangle-fill"></i>
-                                                <span><strong>Secure browser required:</strong> Please use Chrome, Safari, or Edge for Google Sign-In.</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+            <main class="home-main">
+                <section class="intro-grid" aria-labelledby="home-title">
+                    <div>
+                        <div class="eyebrow"><span class="eyebrow-mark"><i class="bi bi-shield-check"></i></span>Secure campus elections</div>
+                        <h1 id="home-title" class="hero-title">
+                            Your campus. Your voice.
+                            <span class="hero-accent">Make your vote count.</span>
+                        </h1>
 
-                                @if($activeElection)
-                                    <!-- Active Election -->
-                                    <div class="election-card-modern">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-                                            <div>
-                                                <h2 class="h3 fw-bold mb-2" style="color: #1e293b;">{{ $activeElection->title }}</h2>
-                                                <div class="status-badge-live">
-                                                    <span class="pulse"></span>
-                                                    <span>LIVE NOW</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        @if($activeElection->description)
-                                            <p class="text-muted mb-4" style="font-size: 1rem; line-height: 1.6;">{{ $activeElection->description }}</p>
-                                        @endif
-                                        
-                                        <div class="row g-3 mb-4">
-                                            <div class="col-md-6">
-                                                <div class="info-row-modern">
-                                                    <div class="info-icon-modern">
-                                                        <i class="bi bi-calendar-check"></i>
-                                                    </div>
-                                                    <div>
-                                                        <div class="fw-semibold text-dark" style="font-size: 0.875rem;">Start Date</div>
-                                                        <div class="text-muted" style="font-size: 0.9rem;">{{ \Carbon\Carbon::parse($activeElection->start_date)->format('M d, Y g:i A') }}</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="info-row-modern">
-                                                    <div class="info-icon-modern">
-                                                        <i class="bi bi-calendar-x"></i>
-                                                    </div>
-                                                    <div>
-                                                        <div class="fw-semibold text-dark" style="font-size: 0.875rem;">End Date</div>
-                                                        <div class="text-muted" style="font-size: 0.9rem;">{{ \Carbon\Carbon::parse($activeElection->end_date)->format('M d, Y g:i A') }}</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                    </div>
 
-                                        <div class="alert-info-modern">
-                                            <i class="bi bi-info-circle-fill"></i>
-                                            <div>
-                                                <strong>Ready to vote?</strong> Sign in with your CSPC email to cast your ballot securely.
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <!-- No Active Election -->
-                                    <div class="no-election-card">
-                                        <div class="no-election-icon">
-                                            <i class="bi bi-calendar-x"></i>
-                                        </div>
-                                        <h3 class="h4 fw-bold mb-2" style="color: #475569;">No Active Election</h3>
-                                        <p class="text-muted mb-0" style="font-size: 1rem;">There are currently no live elections. Check back later or contact your administrator for more information.</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="footer-modern">
-                            <div>
-                                <strong>{{ config('app.name') }}</strong> • {{ now()->year }}
-                            </div>
-                            <div>
-                                Built for fast, transparent, and secure student elections
-                            </div>
+                    <div class="access-panel" aria-label="Account access">
+                        <h2 class="access-label">Your next step starts here</h2>
+                        <p class="access-helper">Sign in to your account or join your campus voting community.</p>
+                        <a href="{{ route('login') }}" class="btn-modern btn-primary-gradient">
+                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in to vote
+                        </a>
+                        <a href="{{ route('register') }}" class="btn-modern btn-outline-modern">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i> Create an account
+                        </a>
+                        <button type="button" id="googleSignInBtnHome" class="btn-modern btn-google-modern">
+                            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            </svg>
+                            <span>Continue with CSPC email</span>
+                        </button>
+                        <p class="campus-email-note">Use your @my.cspc.edu.ph or @cspc.edu.ph email</p>
+                        <div id="secureContextWarning" class="secure-warning-modern" style="display: none;" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                            <span><strong>Secure browser required:</strong> Use Chrome, Safari, or Edge for Google Sign-In.</span>
                         </div>
                     </div>
+                </section>
+
+                <section class="election-section" aria-labelledby="election-section-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="election-section-title">Election status</h2>
+                            <p class="section-caption">Current campus voting information</p>
+                        </div>
+                        @if ($activeElection)
+                            <span class="status-badge-live"><span class="pulse" aria-hidden="true"></span>Live now</span>
+                        @endif
+                    </div>
+
+                    @if($activeElection)
+                        <div class="election-content">
+                            <h3 class="election-title">{{ $activeElection->title }}</h3>
+                            @if($activeElection->description)
+                                <p class="election-description">{{ $activeElection->description }}</p>
+                            @endif
+                            <div class="info-list">
+                                <div class="info-row-modern">
+                                    <i class="bi bi-calendar-check info-icon-modern" aria-hidden="true"></i>
+                                    <span><strong>Starts</strong> {{ \Carbon\Carbon::parse($activeElection->start_date)->format('M d, Y g:i A') }}</span>
+                                </div>
+                                <div class="info-row-modern">
+                                    <i class="bi bi-calendar-x info-icon-modern" aria-hidden="true"></i>
+                                    <span><strong>Ends</strong> {{ \Carbon\Carbon::parse($activeElection->end_date)->format('M d, Y g:i A') }}</span>
+                                </div>
+                            </div>
+                            <div class="alert-info-modern">
+                                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                                <span><strong>Ready to vote?</strong> Sign in with your CSPC email to cast your ballot securely.</span>
+                            </div>
+                        </div>
+                    @else
+                        <div class="no-election-state">
+                            <div class="no-election-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></div>
+                            <div>
+                                <h3>No election is live right now</h3>
+                                <p>There are no open ballots at the moment. Check back when the next campus election is announced.</p>
+                            </div>
+                        </div>
+                    @endif
+                </section>
+
+                <section class="voting-guide" aria-labelledby="guide-heading">
+                    <h2 id="guide-heading" class="guide-title">A simple path to your ballot</h2>
+                    <ol class="guide-steps">
+                        <li class="guide-step">
+                            <span class="step-number" aria-hidden="true">1</span>
+                            <div><h3 class="step-title">Sign in</h3><p class="step-description">Access your account and find available campus elections.</p></div>
+                        </li>
+                        <li class="guide-step">
+                            <span class="step-number" aria-hidden="true">2</span>
+                            <div><h3 class="step-title">Choose your candidates</h3><p class="step-description">Review each position and make your selections.</p></div>
+                        </li>
+                        <li class="guide-step">
+                            <span class="step-number" aria-hidden="true">3</span>
+                            <div><h3 class="step-title">Review and submit</h3><p class="step-description">Check your choices before confirming your ballot.</p></div>
+                        </li>
+                    </ol>
+                </section>
+            </main>
+
+            <footer class="site-footer">
+                <div class="footer-inner">
+                    <span><strong>DEJAVOTE</strong> &copy; {{ now()->year }}</span>
+                    <span>Secure and transparent student elections</span>
                 </div>
-            </div>
+            </footer>
         </div>
 
         <!-- Firebase Google Sign-In Script -->
