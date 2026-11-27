@@ -2,302 +2,207 @@
     @push('styles')
     <link rel="stylesheet" href="{{ asset('css/google-auth.css') }}">
     <style>
-        .login-container {
-            max-width: 440px;
-            margin: 0 auto;
+        body:has(.auth-shell-login) {
+            margin: 0;
+            background: #f5f7f8 !important;
+            color: #263b37;
+            font-family: 'Figtree', 'Segoe UI', sans-serif;
         }
-        .login-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .login-header h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 0.5rem;
-        }
-        .login-header p {
-            color: #718096;
-            font-size: 0.95rem;
-        }
-        .google-signin-modern {
-            width: 100%;
-            padding: 0.875rem 1.25rem;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 0.75rem;
-            background: white;
+        .auth-shell-login {
+            min-height: 100vh;
+            min-height: 100svh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 0.75rem;
-            font-weight: 600;
+            gap: 1.25rem;
+            padding: 2rem 1.25rem;
+        }
+        .auth-brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #173f38;
             font-size: 0.95rem;
-            color: #2d3748;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-decoration: none;
         }
-        .google-signin-modern:hover {
-            background: #f7fafc;
-            border-color: #cbd5e0;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
-            transform: translateY(-1px);
+        .auth-brand-lockup img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
+        .auth-form-panel {
+            width: 100%;
+            max-width: 440px;
+            padding: 2rem;
+            border: 1px solid #e1e8e5;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 28px rgba(25, 58, 49, 0.05);
         }
-        .google-signin-modern:active {
-            transform: translateY(0);
+        .login-header { margin-bottom: 1.5rem; }
+        .login-header h1 { margin: 0 0 0.4rem; font-size: 1.6rem; font-weight: 700; color: #173f38; }
+        .login-header p { margin: 0; color: #61736d; font-size: 0.9rem; line-height: 1.5; }
+        .login-container #googleSignInBtn {
+            min-height: 44px;
+            gap: 0.5rem;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #ccdaf0;
+            border-radius: 5px;
+            background: #fff;
+            color: #3265af;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            line-height: 1.3;
+            box-shadow: 0 1px 3px rgba(29, 53, 87, 0.1);
+            transition: border-color 150ms ease, background-color 150ms ease;
         }
-        .google-helper-modern {
-            text-align: center;
-            font-size: 0.85rem;
-            color: #718096;
-            margin-top: 0.75rem;
+        .login-container #googleSignInBtn .google-logo { width: 18px; height: 18px; margin-right: 0; }
+        .login-container #googleSignInBtn:hover:not(:disabled) {
+            border-color: #8fabd7;
+            background: #f7faff;
+            box-shadow: 0 1px 3px rgba(29, 53, 87, 0.1);
         }
-        .google-helper-modern .domain {
-            color: #0d6efd;
-            font-weight: 600;
-        }
+        .login-container #googleSignInBtn:disabled { cursor: wait; }
         .divider-modern {
             display: flex;
             align-items: center;
+            gap: 0.75rem;
+            margin: 1.4rem 0;
+            color: #6a7873;
+            font-size: 0.8rem;
             text-align: center;
-            margin: 2rem 0;
-            color: #a0aec0;
-            font-size: 0.875rem;
-            font-weight: 500;
         }
-        .divider-modern::before,
-        .divider-modern::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .divider-modern span {
-            padding: 0 1rem;
-        }
-        .info-card-modern {
-            background: #0d6efd;
-            color: white;
-            padding: 1rem 1.25rem;
-            border-radius: 0.75rem;
-            display: flex;
-            align-items: start;
-            gap: 0.875rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
-        }
-        .info-card-modern svg {
-            flex-shrink: 0;
-            margin-top: 0.125rem;
-        }
-        .info-card-modern-text {
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-        .form-group-modern {
-            margin-bottom: 1.25rem;
-        }
-        .form-label-modern {
-            display: block;
-            font-weight: 600;
-            font-size: 0.875rem;
-            color: #2d3748;
-            margin-bottom: 0.5rem;
-        }
+        .divider-modern::before, .divider-modern::after { content: ''; flex: 1; border-top: 1px solid #e0e6e3; }
+        .form-group-modern { margin-bottom: 1rem; }
+        .form-label-modern { display: block; margin-bottom: 0.45rem; color: #344c44; font-size: 0.875rem; font-weight: 600; }
         .form-input-modern {
+            box-sizing: border-box;
             width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 0.625rem;
+            min-height: 44px;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #bccbc5;
+            border-radius: 5px;
+            background: #fff;
+            color: #243d34;
+            font: inherit;
             font-size: 0.95rem;
-            transition: all 0.2s ease;
-            background: white;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
         }
-        .form-input-modern:focus {
-            outline: none;
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
-        }
-        .checkbox-modern {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin: 1.25rem 0;
-        }
-        .checkbox-modern input {
-            width: 1.125rem;
-            height: 1.125rem;
-            border-radius: 0.375rem;
-            border: 1.5px solid #cbd5e0;
+        .form-input-modern::placeholder { color: #7b8983; }
+        .form-input-modern:focus { outline: none; border-color: #277d67; box-shadow: 0 0 0 3px rgba(39, 125, 103, 0.12); }
+        .form-input-modern[aria-invalid="true"] { border-color: #b42318; }
+        .password-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+        .password-toggle {
+            padding: 0 0.15rem;
+            border: 0;
+            background: transparent;
+            color: #176f5f;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
             cursor: pointer;
         }
-        .checkbox-modern label {
-            font-size: 0.9rem;
-            color: #4a5568;
-            cursor: pointer;
-        }
+        .login-options { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin: 0.25rem 0 1.25rem; }
+        .checkbox-modern { display: inline-flex; align-items: center; gap: 0.5rem; color: #53675e; font-size: 0.8rem; }
+        .checkbox-modern input { width: 16px; height: 16px; margin: 0; accent-color: #176f5f; }
+        .checkbox-modern label { cursor: pointer; }
+        .forgot-link-modern { color: #176f5f; font-size: 0.8rem; text-underline-offset: 3px; }
         .btn-primary-modern {
             width: 100%;
-            padding: 0.875rem 1.5rem;
-            background: #0d6efd;
-            color: white;
-            border: none;
-            border-radius: 0.75rem;
-            font-weight: 600;
+            min-height: 46px;
+            padding: 0.7rem 1rem;
+            border: 1px solid #176f5f;
+            border-radius: 5px;
+            background: #176f5f;
+            color: #fff;
+            font: inherit;
             font-size: 0.95rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 6px rgba(13, 110, 253, 0.3);
+            transition: background-color 150ms ease;
         }
-        .btn-primary-modern:hover {
-            background: #0b5ed7;
-            box-shadow: 0 6px 12px rgba(13, 110, 253, 0.4);
-            transform: translateY(-1px);
+        .btn-primary-modern:hover { background: #125849; }
+        .login-footnote { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid #edf0ee; color: #61736d; font-size: 0.78rem; line-height: 1.6; }
+        .auth-home-link { color: #61736d; font-size: 0.8rem; text-decoration: none; }
+        .auth-home-link:hover { color: #176f5f; text-decoration: underline; }
+        .login-error { margin: 0.4rem 0 0; color: #b42318; font-size: 0.8rem; }
+        .alert-modern { display: flex; align-items: start; gap: 0.5rem; margin-bottom: 1rem; padding: 0.75rem; border-radius: 5px; font-size: 0.85rem; line-height: 1.5; }
+        .alert-warning-modern { margin-top: 0.75rem; background: #fff7df; color: #785819; }
+        .alert-success-modern { background: #eaf7ef; color: #225e42; }
+        .alert-modern svg { flex: 0 0 auto; margin-top: 0.1rem; }
+        .login-container :is(button, a, input):focus-visible,
+        .auth-brand-lockup:focus-visible, .auth-home-link:focus-visible { outline: 3px solid #80b8a9; outline-offset: 3px; }
+        @media (max-width: 480px) {
+            .auth-shell-login { justify-content: flex-start; gap: 1rem; padding: 1.5rem 1rem; }
+            .auth-form-panel { padding: 1.5rem 1.25rem; }
+            .form-input-modern { font-size: 1rem; }
         }
-        .btn-primary-modern:active {
-            transform: translateY(0);
-        }
-        .forgot-link-modern {
-            display: block;
-            text-align: center;
-            color: #0d6efd;
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-top: 1rem;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-        .forgot-link-modern:hover {
-            color: #0b5ed7;
-            text-decoration: underline;
-        }
-        .alert-modern {
-            padding: 0.875rem 1rem;
-            border-radius: 0.625rem;
-            font-size: 0.875rem;
-            margin-top: 0.75rem;
-            display: flex;
-            align-items: start;
-            gap: 0.625rem;
-        }
-        .alert-warning-modern {
-            background: #fef3c7;
-            border: 1px solid #fbbf24;
-            color: #92400e;
-        }
-        .alert-success-modern {
-            background: #d1fae5;
-            border: 1px solid #34d399;
-            color: #065f46;
+        @media (prefers-reduced-motion: reduce) {
+            .login-container #googleSignInBtn, .form-input-modern, .btn-primary-modern { transition: none; }
         }
     </style>
     @endpush
 
     <div class="login-container">
-        <!-- Header -->
         <div class="login-header">
-            <h1>Welcome Back</h1>
-            <p>Sign in to access your voting dashboard</p>
+            <h1>Sign in</h1>
+            <p>Access your DEJAVOTE dashboard.</p>
         </div>
 
-        <!-- Session Status -->
         @if (session('status'))
-            <div class="alert-modern alert-success-modern">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                </svg>
-                <span>{{ session('status') }}</span>
-            </div>
+            <div class="alert-modern alert-success-modern" role="status">{{ session('status') }}</div>
         @endif
 
-        <!-- Google Sign-In Button -->
-        <div class="mb-4">
-            <button type="button" id="googleSignInBtn" class="google-signin-modern">
-                @include('partials.google-logo-svg')
-                <span id="googleBtnText">Continue with CSPC Email</span>
-            </button>
-            <p class="google-helper-modern">
-                Use your <span class="domain">@my.cspc.edu.ph</span> or <span class="domain">@cspc.edu.ph</span> account
-            </p>
-            <div id="secureContextWarningLogin" class="alert-modern alert-warning-modern" style="display: none;">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                </svg>
-                <span><strong>Secure browser required:</strong> Please use Chrome, Safari, or Edge for Google Sign-In.</span>
-            </div>
+        <button type="button" id="googleSignInBtn" class="google-signin-modern">
+            @include('partials.google-logo-svg')
+            <span id="googleBtnText">Continue with CSPC Email</span>
+        </button>
+        <div id="secureContextWarningLogin" class="alert-modern alert-warning-modern" style="display: none;">
+            <span><strong>Secure browser required:</strong> Please use Chrome, Safari, or Edge for Google Sign-In.</span>
         </div>
 
-        <div class="divider-modern">
-            <span>Or continue with password</span>
-        </div>
+        <div class="divider-modern"><span>Or continue with email</span></div>
 
-        <!-- Info Card -->
-        <div class="info-card-modern">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-            </svg>
-            <div class="info-card-modern-text">
-                <strong>First time here?</strong> Check your email for your temporary password.
-            </div>
-        </div>
-
-        <!-- Login Form -->
         <form method="POST" action="{{ route('login') }}">
             @csrf
-
-            <!-- Email -->
             <div class="form-group-modern">
-                <label for="email" class="form-label-modern">Email Address</label>
-                <input 
-                    id="email" 
-                    class="form-input-modern" 
-                    type="email" 
-                    name="email" 
-                    value="{{ old('email') }}" 
-                    required 
-                    autofocus 
-                    autocomplete="username"
+                <label for="email" class="form-label-modern">Email address</label>
+                <input id="email" class="form-input-modern" type="email" name="email"
+                    value="{{ old('email') }}" required autocomplete="username"
                     placeholder="your.email@cspc.edu.ph"
-                />
+                    @error('email') aria-invalid="true" aria-describedby="email-error" @enderror />
                 @error('email')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    <p id="email-error" class="login-error" role="alert">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Password -->
             <div class="form-group-modern">
-                <label for="password" class="form-label-modern">Password</label>
-                <input 
-                    id="password" 
-                    class="form-input-modern" 
-                    type="password" 
-                    name="password" 
-                    required 
-                    autocomplete="current-password"
-                    placeholder="Enter your password"
-                />
+                <div class="password-label-row">
+                    <label for="password" class="form-label-modern">Password</label>
+                    <button type="button" id="passwordToggle" class="password-toggle" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <input id="password" class="form-input-modern" type="password" name="password"
+                    required autocomplete="current-password" placeholder="Enter your password"
+                    @error('password') aria-invalid="true" aria-describedby="password-error" @enderror />
                 @error('password')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    <p id="password-error" class="login-error" role="alert">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Remember Me -->
-            <div class="checkbox-modern">
-                <input id="remember_me" type="checkbox" name="remember">
-                <label for="remember_me">Remember me for 30 days</label>
+            <div class="login-options">
+                <div class="checkbox-modern">
+                    <input id="remember_me" type="checkbox" name="remember">
+                    <label for="remember_me">Remember me</label>
+                </div>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="forgot-link-modern">Forgot your password?</a>
+                @endif
             </div>
 
-            <!-- Submit Button -->
-            <button type="submit" class="btn-primary-modern">
-                Sign In
-            </button>
-
-            <!-- Forgot Password -->
-            @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="forgot-link-modern">
-                    Forgot your password?
-                </a>
-            @endif
+            <button type="submit" class="btn-primary-modern">Sign in</button>
         </form>
+
+        <p class="login-footnote"><strong>First time here?</strong> Check your email for your temporary password. Use your @my.cspc.edu.ph or @cspc.edu.ph account.</p>
     </div>
 
     @push('scripts')
@@ -307,6 +212,14 @@
             callbackUrl: '{{ route('auth.google.callback') }}',
             csrfToken: '{{ csrf_token() }}'
         };
+        document.getElementById('passwordToggle').addEventListener('click', function () {
+            const password = document.getElementById('password');
+            const visible = password.type === 'password';
+            password.type = visible ? 'text' : 'password';
+            this.textContent = visible ? 'Hide' : 'Show';
+            this.setAttribute('aria-pressed', String(visible));
+            this.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+        });
     </script>
     @endpush
 </x-guest-layout>
