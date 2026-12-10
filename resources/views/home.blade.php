@@ -238,6 +238,7 @@
             const isSecureContext = window.isSecureContext || window.location.protocol === 'https:' || window.location.hostname === 'localhost';
             const googleBtn = document.getElementById('googleSignInBtnHome');
             const warningDiv = document.getElementById('secureContextWarning');
+            const firebaseConfig = {{ Illuminate\Support\Js::from(config('firebase')) }};
 
             if (!isSecureContext) {
                 // Disable button and show warning
@@ -250,21 +251,16 @@
                     warningDiv.style.display = 'block';
                 }
                 console.warn('Google Sign-In disabled: Not in a secure context (HTTPS required)');
+            } else if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.projectId) {
+                if (googleBtn) {
+                    googleBtn.disabled = true;
+                    googleBtn.title = 'Google sign-in is not configured.';
+                }
             } else {
                 // Import Firebase modules from CDN
                 const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js');
                 const { getAuth, signInWithPopup, GoogleAuthProvider } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');
 
-                // Firebase configuration
-                const firebaseConfig = {
-                    apiKey: "AIzaSyDrRadPWR2gkPVmkQxn8AtyIFyEPwtSpSs",
-                    authDomain: "dejavote.firebaseapp.com",
-                    projectId: "dejavote",
-                    storageBucket: "dejavote.firebasestorage.app",
-                    messagingSenderId: "269834131806",
-                    appId: "1:269834131806:web:d4ede7f9c7377408e457cf",
-                    measurementId: "G-VGVWPEEMED"
-                };
 
                 // Initialize Firebase
                 const app = initializeApp(firebaseConfig);

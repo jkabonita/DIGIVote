@@ -29,3 +29,7 @@ Thumbs.db
 
 # Exclude shell scripts
 *.sh
+
+# Keep all environment variants out of version control.
+.env.*
+!.env.example

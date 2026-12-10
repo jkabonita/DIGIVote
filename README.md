@@ -225,3 +225,7 @@ tests/               Automated tests
 ## License
 
 No `LICENSE` file is currently included in this repository. Add a license before redistributing or accepting external contributions under specific usage terms.
+
+## Firebase configuration
+
+Configure the FIREBASE_* values listed in `.env.example` in your untracked `.env` or hosting environment, then rebuild Laravel's configuration cache. Google sign-in stays disabled when required values are absent. Firebase web configuration is visible to browsers by design: use an API key restricted to the required Firebase APIs and authorized application origins. Never put service-account private keys or other server credentials in these values. Rotate any previously exposed credentials in their provider console.

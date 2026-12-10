@@ -3,19 +3,12 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebas
 import { getAuth, signInWithPopup, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 
 // Firebase configuration
-const firebaseConfig = {
-    apiKey: "AIzaSyDrRadPWR2gkPVmkQxn8AtyIFyEPwtSpSs",
-    authDomain: "dejavote.firebaseapp.com",
-    projectId: "dejavote",
-    storageBucket: "dejavote.firebasestorage.app",
-    messagingSenderId: "269834131806",
-    appId: "1:269834131806:web:d4ede7f9c7377408e457cf",
-    measurementId: "G-VGVWPEEMED"
-};
+const firebaseConfig = window.googleAuthConfig?.firebase;
+const firebaseConfigured = Boolean(firebaseConfig?.apiKey && firebaseConfig?.authDomain && firebaseConfig?.projectId);
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+const auth = app ? getAuth(app) : null;
 const provider = new GoogleAuthProvider();
 
 // Restrict to CSPC email domains
@@ -188,6 +181,9 @@ async function handleGoogleSignIn() {
 }
 
 // Attach event listener
-if (googleBtn) {
+if (googleBtn && auth) {
     googleBtn.addEventListener('click', handleGoogleSignIn);
+} else if (googleBtn) {
+    googleBtn.disabled = true;
+    googleBtn.title = 'Google sign-in is not configured.';
 }

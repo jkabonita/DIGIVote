@@ -72,6 +72,7 @@
     <script type="module" src="{{ asset('js/google-auth.js') }}"></script>
     <script>
         window.googleAuthConfig = {
+            firebase: {{ Illuminate\Support\Js::from(config('firebase')) }},
             callbackUrl: '{{ route('auth.google.callback') }}',
             csrfToken: '{{ csrf_token() }}'
         };
