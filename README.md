@@ -1,6 +1,10 @@
 # DEJAVOTE
 
-DEJAVOTE (Digital Election Joint Access Voting System) is a Laravel application for setting up campus elections, managing candidates and eligible voters, collecting ballots, and reviewing election results.
+DEJAVOTE (Digital Election Joint Access Voting System) is a Laravel campus election platform I led development of for CSPC Student Affairs and Services. Student voters use it to access eligible ballots, review choices, and confirm votes. Election staff configure elections, candidates, positions, party lists, and voter lists, then review turnout and results.
+
+The platform served a campus community of 15,000 students, with a separate eligibility list and turnout count for each election. The public election deployment is now paused.
+
+[Portfolio case study](https://jancee.vercel.app/projects/dejavote) · [Source repository](https://github.com/jkabonita/DIGIVote#readme)
 
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
@@ -15,6 +19,14 @@ DEJAVOTE (Digital Election Joint Access Voting System) is a Laravel application 
 [![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?logo=firebase&logoColor=111827)](https://firebase.google.com/)
 [![Composer](https://img.shields.io/badge/Packages-Composer-885630?logo=packagist&logoColor=white)](https://getcomposer.org/)
 [![npm](https://img.shields.io/badge/Packages-npm-CB3837?logo=npm&logoColor=white)](https://www.npmjs.com/)
+
+## Product screenshots
+
+| Election portal | Institutional sign-in | Voter elections dashboard |
+| --- | --- | --- |
+| ![DEJAVOTE campus election portal](docs/screenshots/election-portal.webp) | ![DEJAVOTE institutional Google sign-in screen](docs/screenshots/institutional-sign-in.webp) | ![DEJAVOTE voter dashboard with the student identifier masked](docs/screenshots/voter-elections-redacted.webp) |
+
+The voter dashboard screenshot masks the signed-in student identifier.
 
 ## Contents
 
