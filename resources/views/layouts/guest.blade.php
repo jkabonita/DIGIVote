@@ -14,10 +14,9 @@
         <!-- Scripts -->
         @if (file_exists(public_path('build/manifest.json')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @else
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-            <link href="{{ asset('css/digivo.css') }}" rel="stylesheet">
         @endif
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="{{ asset('css/digivo.css') }}" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         @stack('styles')
         <style>
@@ -80,6 +79,7 @@
                     <img src="{{ asset('logo/image_345de637.png') }}" alt="">
                     <span>DEJAVOTE</span>
                 </a>
+                @include('components.cspc-branding', ['compact' => true])
                 <section class="auth-form-panel" aria-label="Sign in">
                     {{ $slot }}
                 </section>
@@ -89,11 +89,12 @@
             <div class="guest-page-shell container py-5">
                 <div class="row justify-content-center">
                     <div class="guest-page-column col-md-6 col-lg-5">
-                        <div class="guest-page-brand">
+                <div class="guest-page-brand">
                             <a href="/" class="text-decoration-none fw-semibold d-inline-flex align-items-center gap-2">
                                 <img src="{{ asset('logo/image_345de637.png') }}" alt="{{ config('app.name') }} logo" style="height: 64px; width: auto;">
                             </a>
                         </div>
+                @include('components.cspc-branding')
                         <div class="guest-page-card card shadow-sm">
                             <div class="card-body p-4">
                                 {{ $slot }}
@@ -104,9 +105,7 @@
             </div>
         @endif
 
-        @if (!file_exists(public_path('build/manifest.json')))
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        @endif
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         @stack('scripts')
     </body>
 </html>

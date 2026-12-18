@@ -14,9 +14,8 @@
         <!-- Scripts -->
         @if (file_exists(public_path('build/manifest.json')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @else
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         @endif
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="{{ asset('css/digivo.css') }}" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <style>
@@ -129,6 +128,9 @@
     <body class="app-body">
         <div class="min-vh-100">
             @include('layouts.navigation')
+            <div class="container pt-3">
+                @include('components.cspc-branding', ['compact' => true])
+            </div>
 
             <!-- Page Heading -->
             @isset($header)
@@ -145,8 +147,6 @@
             </main>
         </div>
 
-        @if (!file_exists(public_path('build/manifest.json')))
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        @endif
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

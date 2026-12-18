@@ -6,11 +6,10 @@
         <title>{{ config('app.name') }}</title>
         @if (file_exists(public_path('build/manifest.json')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        @else
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         @endif
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="{{ asset('css/digivo.css') }}" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     </head>
     <body>
         <style>
@@ -124,6 +123,7 @@
                     <a class="header-link" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</a>
                 </div>
             </header>
+            @include('components.cspc-branding')
 
             <main class="home-main">
                 <section class="intro-grid" aria-labelledby="home-title">

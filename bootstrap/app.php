@@ -15,12 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminOnly::class,
             'admin.killcode' => \App\Http\Middleware\RequireAdminKillCode::class,
         ]);
+        $middleware->append(App\Http\Middleware\SecurityHeaders::class);
         
         // Exclude Google callback from CSRF verification
         $middleware->validateCsrfTokens(except: [
             'auth/google/callback',
         ]);
+
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+

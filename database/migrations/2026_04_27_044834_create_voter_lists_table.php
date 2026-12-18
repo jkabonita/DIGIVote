@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('voter_lists', function (Blueprint $table) {
             $table->id();
             $table->string('filename', 255);
-            $table->blob('data');
+            $table->binary('data');
             $table->timestamp('upload_date')->useCurrent();
             $table->foreignId('college_id')->constrained('colleges');
             $table->timestamps();
