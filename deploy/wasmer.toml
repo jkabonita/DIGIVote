@@ -1,0 +1,16 @@
+# Build from an isolated release directory containing reviewed source in app/.
+# Do not map the private working checkout into the package.
+[dependencies]
+"phpix/phpix-83-64bit" = "=0.3.2"
+
+[fs]
+"/app" = "./app"
+
+[[command]]
+name = "run"
+module = "phpix/phpix-83-64bit:phpix"
+runner = "https://webc.org/runner/wasi"
+
+[command.annotations.wasi]
+atom = "phpix/phpix-83-64bit:phpix"
+main-args = ["-S", "127.0.0.1:8080", "-t", "/app/public"]

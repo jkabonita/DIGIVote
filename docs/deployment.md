@@ -54,6 +54,16 @@ For a new generic PHP host, install production Composer dependencies, build asse
 
 ## Availability and browser verification
 
+### Current remote-builder issue and package fallback
+
+The connected build failed on December 19, 2026 before application installation: its generated command selects `ubi:adwinying/php@8.3.29`, while the installed mise release removed the `ubi` backend. This is an upstream build-image problem. Repeating the same connected build does not resolve it.
+
+The manual release fallback uses the same pinned `phpix/phpix-83-64bit@0.3.2` runtime as the working app. Export the reviewed Git revision into an isolated staging directory, add dependencies matching `composer.lock` and the verified Vite build, and package that directory with [deploy/wasmer.toml](../deploy/wasmer.toml). Its `/app` mount points to a dedicated `app/` staging folder. Never build it against the private checkout root. Keep the Wasmer database, app key, and runtime settings in the app environment.
+
+Build and upload the reviewed package with `wasmer package build` and `wasmer package push`; put its returned immutable digest in a staging copy of `app.yaml`, preserving the existing app identity and capabilities, then use `wasmer deploy --path <staging-app.yaml> --non-interactive`. Verify the active digest and public pages afterward. This bypasses the broken remote installer and does not repair automatic GitHub builds.
+
+The previous working package contained an environment file. Its settings must be moved to managed runtime secrets and omitted from new packages. Historical artifacts can retain those values: rotate any affected credentials through their owning providers, and do not reuse an old artifact as a clean rollback without reviewing it.
+
 | Check | Expected behavior |
 | --- | --- |
 | `GET /up` | Laravel health response with HTTP 200. |

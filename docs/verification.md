@@ -33,6 +33,7 @@ The portfolio is built and its existing tests run before Vercel publication. Pub
 | Reporting denominator | The latest college XLSX/email lists supply the turnout denominator and are shared across elections. Preserve an election-specific eligibility snapshot if reproducible historical turnout is required. Test PDF-only imports and missing/duplicate emails. |
 | Enrollment privacy | The guest enrollment-lookup response includes name/college information. Review whether those fields should be disclosed before account verification, and validate rate-limiting and privacy requirements. |
 | Production bootstrap and config | Seeders retain unsafe fallback admin values. Set unique private credentials before any intentional seed. Move runtime kill-code access into configuration before relying on config caching. |
+| Historical deployment package | The preceding working package included an environment file. New releases must exclude it and use managed runtime secrets. Credentials present in historical artifacts require rotation; cleaning the next package does not revoke an older value. |
 | Operational readiness | Verify durable uploads, SMTP delivery, institutional sign-in, backups/restoration, access logs, retention, and schema behavior on the actual production database. |
 
 These are follow-up requirements identified from source. No live accounts were impersonated, real ballots cast, destructive operations performed, or credentials used to validate them during this documentation work.
