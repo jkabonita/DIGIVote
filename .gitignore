@@ -26,6 +26,14 @@ Thumbs.db
 # Exclude all markdown files except README.md
 *.md
 !README.md
+!docs/*.md
+
+# Local analysis and browser artifacts.
+/.token-savior-cache.json
+/.playwright-mcp/
+
+# Local generic PHP runner; production uses the Laravel preset in app.yaml.
+/wasmer.toml
 
 # Exclude shell scripts
 *.sh

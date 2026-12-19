@@ -16,7 +16,7 @@ class VotingFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_vote_with_confirmation_code(): void
+    public function test_user_can_review_and_cast_a_ballot_with_confirmation_text(): void
     {
         $college = College::query()->create(['name' => 'C1']);
         $user = User::query()->create([
@@ -66,7 +66,7 @@ class VotingFlowTest extends TestCase
         $respConfirm->assertStatus(200);
 
         $resp2 = $this->post(route('elections.cast', $election), [
-            'verification_code' => $code,
+            'confirmation_text' => 'CONFIRM',
         ]);
         $resp2->assertRedirect(route('elections.complete', $election));
 
