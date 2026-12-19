@@ -79,7 +79,6 @@
                     <img src="{{ asset('logo/image_345de637.png') }}" alt="">
                     <span>DEJAVOTE</span>
                 </a>
-                @include('components.cspc-branding', ['compact' => true])
                 <section class="auth-form-panel" aria-label="Sign in">
                     {{ $slot }}
                 </section>
@@ -94,7 +93,6 @@
                                 <img src="{{ asset('logo/image_345de637.png') }}" alt="{{ config('app.name') }} logo" style="height: 64px; width: auto;">
                             </a>
                         </div>
-                @include('components.cspc-branding')
                         <div class="guest-page-card card shadow-sm">
                             <div class="card-body p-4">
                                 {{ $slot }}

@@ -39,6 +39,7 @@
             .brand-lockup img { width: 48px; height: 42px; object-fit: contain; }
             .brand-name { display: block; font-weight: 800; font-size: 1rem; line-height: 1.2; }
             .brand-description { display: block; color: var(--home-muted); font-size: 0.78rem; margin-top: 3px; }
+            .header-actions { display: flex; align-items: center; gap: 22px; }
             .header-link { color: var(--home-blue-dark); font-weight: 650; text-decoration: none; white-space: nowrap; }
             .header-link:hover { color: var(--home-blue); text-decoration: underline; text-underline-offset: 4px; }
             .home-main { flex: 1; padding: 68px 0 52px; }
@@ -96,6 +97,7 @@
                 .site-header-inner { min-height: 64px; }
                 .brand-lockup img { width: 36px; height: 36px; }
                 .brand-description { display: none; }
+                .header-actions { gap: 14px; }
                 .home-main { padding: 42px 0 36px; }
                 .intro-grid { grid-template-columns: 1fr; gap: 30px; }
                 .hero-title { margin-top: 16px; font-size: 2.35rem; }
@@ -120,11 +122,12 @@
                             <span class="brand-description">Campus elections, made clear</span>
                         </span>
                     </a>
-                    <a class="header-link" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</a>
+                    <nav class="header-actions" aria-label="Main navigation">
+                        <a class="header-link" href="{{ route('about') }}">About</a>
+                        <a class="header-link" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</a>
+                    </nav>
                 </div>
             </header>
-            @include('components.cspc-branding')
-
             <main class="home-main">
                 <section class="intro-grid" aria-labelledby="home-title">
                     <div>

@@ -128,10 +128,6 @@
     <body class="app-body">
         <div class="min-vh-100">
             @include('layouts.navigation')
-            <div class="container pt-3">
-                @include('components.cspc-branding', ['compact' => true])
-            </div>
-
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white border-bottom">

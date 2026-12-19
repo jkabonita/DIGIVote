@@ -36,6 +36,8 @@ Route::get('/', function () {
     ]);
 });
 
+Route::view('/about', 'about')->name('about');
+
 Route::get('/enrollment-lookup', EnrollmentLookupController::class)
     ->middleware(['web', 'throttle:30,1'])
     ->name('enrollment.lookup');
