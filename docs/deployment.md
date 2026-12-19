@@ -11,13 +11,15 @@
 | Wasmer app | `abonitajancee/dejavote` |
 | App ID | `da_RxJIdtAU5B5l` |
 | Public URL | `https://dejavote.wasmer.app` |
+| Active Wasmer version | `v16` |
+| Active package digest | `sha256:d9f92f5b993d29e6efac917a5752bdbdad503c71f53cacfb2dcc893578455a69` |
 | Public project page | `https://dejavote.wasmer.app/about` |
 | Descriptor | `app.yaml` |
 | Build preset | Wasmer Laravel/Anybuild with Composer and `npm run build` |
 | Database declaration | Managed MySQL capability |
 | Health endpoint | `/up` |
 
-These identifiers were inspected on December 19, 2026. A successful public page response establishes basic availability; it does not establish working institutional sign-in, mail delivery, durable uploads, or election integrity.
+These identifiers were inspected on December 19, 2026. Version `v16` is the clean package release built from source commit `680a66f23e4f2783022640fc8a29e616146cf919`; it excludes the private `.env`, local databases, and working-tree metadata. A successful public page response establishes basic availability; it does not establish working institutional sign-in, mail delivery, durable uploads, or election integrity.
 
 ## Deployment configuration
 
