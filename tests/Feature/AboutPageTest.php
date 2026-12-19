@@ -26,6 +26,17 @@ class AboutPageTest extends TestCase
         $homeSource = file_get_contents(resource_path('views/home.blade.php'));
 
         $this->assertStringContainsString("route('about')", $homeSource);
+
+        foreach ([
+            'home.blade.php',
+            'layouts/app.blade.php',
+            'layouts/guest.blade.php',
+        ] as $page) {
+            $source = file_get_contents(resource_path('views/'.$page));
+
+            $this->assertStringNotContainsString("@include('components.cspc-branding'", $source);
+            $this->assertStringNotContainsString('branding/jancee-developer.webp', $source);
+        }
         $this->assertStringNotContainsString("components.cspc-branding", $homeSource);
         $this->assertStringNotContainsString("components.cspc-branding", file_get_contents(resource_path('views/layouts/app.blade.php')));
         $this->assertStringNotContainsString("components.cspc-branding", file_get_contents(resource_path('views/layouts/guest.blade.php')));
