@@ -41,3 +41,9 @@ Thumbs.db
 # Keep all environment variants out of version control.
 .env.*
 !.env.example
+
+# Private operational recovery files and Python helper caches.
+*.dpapi
+/.wasmer-recovery/
+__pycache__/
+*.pyc

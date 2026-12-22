@@ -11,7 +11,7 @@
 | Wasmer app | `abonitajancee/dejavote` |
 | App ID | `da_RxJIdtAU5B5l` |
 | Public URL | `https://dejavote.wasmer.app` |
-| Active Wasmer version | `v16` |
+| Active Wasmer version | `v19` |
 | Active package digest | `sha256:d9f92f5b993d29e6efac917a5752bdbdad503c71f53cacfb2dcc893578455a69` |
 | Public project page | `https://dejavote.wasmer.app/about` |
 | Descriptor | `app.yaml` |
@@ -19,7 +19,7 @@
 | Database declaration | Managed MySQL capability |
 | Health endpoint | `/up` |
 
-These identifiers were inspected on December 19, 2026. Version `v16` is the clean package release built from source commit `680a66f23e4f2783022640fc8a29e616146cf919`; it excludes the private `.env`, local databases, and working-tree metadata. A successful public page response establishes basic availability; it does not establish working institutional sign-in, mail delivery, durable uploads, or election integrity.
+The active version was verified on December 23, 2026 (Asia/Singapore). Version `v19`, created December 22, 2026 at 19:08:19 UTC, applies runtime credential and cookie-setting changes to the same clean package first deployed as `v16`, built from source commit `680a66f23e4f2783022640fc8a29e616146cf919`. It excludes the private `.env`, local databases, and working-tree metadata. Health, public pages, session cookie settings, database connectivity, and rejection of a synthetic invalid login were verified; institutional sign-in, mail delivery, durable uploads, and election integrity remain separate checks.
 
 ## Deployment configuration
 
@@ -39,6 +39,10 @@ Set these through Wasmer's private environment configuration:
 - Unique `ADMIN_*` bootstrap credentials only when provisioning is needed, plus a separate `ADMIN_KILLCODE` if that authorization method is used.
 
 Do not print secret values in build logs or documentation. Browser Firebase configuration is public configuration; private admin SDK credentials must remain server-side.
+
+Set `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, and `SESSION_SAME_SITE=lax` for the production HTTPS deployment. The example environment keeps secure cookies disabled for local HTTP development.
+
+Use the [credential recovery runbook](credential-recovery.md) for suspected exposure. After CLI secret imports, run the metadata-only [secret visibility helper](../deploy/wasmer_secret_visibility.py): the installed legacy import command was observed resetting Sensitive flags. Changing visibility does not revoke an exposed credential.
 
 **Configuration caching caveat:** `RequireAdminKillCode` and `Admin/ElectionController` read `ADMIN_KILLCODE` with `env()` directly. Seeders also read admin values this way. Once configuration is cached, Laravel does not load the application's `.env` file for those calls. Use process-level variables and verify behavior, or move the value into a proper configuration file before enabling config caching. Do not blindly add `php artisan optimize` or `config:cache` to this release.
 
